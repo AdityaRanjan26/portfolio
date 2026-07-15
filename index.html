@@ -24,6 +24,16 @@
 
   html { scroll-behavior: smooth; }
 
+  /* Grid tracks default to min-content sizing, which lets a single long
+     unbreakable string (like an email address) blow out the layout on
+     narrow screens. Force every grid item to allow shrinking. */
+  .hero-inner, .about-grid, .skills-grid, .projects-grid,
+  .contact-grid, .project-card.featured,
+  .project-card > div[style*="display:grid"] { min-width: 0; }
+  .hero-inner > *, .about-grid > *, .skills-grid > *, .projects-grid > *,
+  .contact-grid > *, .project-card.featured > *,
+  .project-card > div[style*="display:grid"] > * { min-width: 0; }
+
   body {
     background: var(--bg);
     color: var(--text);
@@ -468,7 +478,7 @@
   /* Skills */
   .skills-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
     gap: 20px;
   }
 
@@ -794,6 +804,7 @@
     padding: 14px 20px;
     margin-bottom: 20px;
     letter-spacing: 0.04em;
+    overflow-wrap: anywhere;
   }
 
   /* Footer */
@@ -864,18 +875,72 @@
     opacity: 0.4;
   }
 
+  /* Hide custom cursor on touch devices — it has no way to track a finger,
+     so it just sits frozen in the top-left corner otherwise */
+  @media (hover: none) and (pointer: coarse) {
+    .cursor, .cursor-ring { display: none; }
+    body { cursor: auto; }
+  }
+
+  /* Tablets / small laptops */
+  @media (max-width: 1024px) {
+    nav { padding: 18px 32px; }
+    .nav-links { gap: 24px; }
+    section { padding: 100px 40px; }
+    #hero { padding: 110px 40px 60px; }
+    .hero-inner { grid-template-columns: 1fr 320px; gap: 48px; }
+    .photo-frame { width: 260px; height: 320px; }
+    .about-grid { gap: 40px; }
+    .contact-grid { gap: 48px; }
+    .projects-grid { gap: 20px; }
+    .project-card.featured { grid-template-columns: 1fr; }
+    .section-divider, footer { padding-left: 40px; padding-right: 40px; }
+  }
+
+  /* Phones and small tablets in portrait */
   @media (max-width: 768px) {
     nav { padding: 16px 24px; }
     .nav-links { display: none; }
     section { padding: 80px 24px; }
     #hero { padding: 100px 24px 60px; }
-    .hero-inner { grid-template-columns: 1fr; gap: 60px; }
+    .hero-inner { grid-template-columns: 1fr; gap: 48px; }
     .hero-photo { order: -1; }
-    .photo-frame { width: 240px; height: 280px; }
+    .photo-frame { width: 220px; height: 260px; }
+    .hero-cta { gap: 12px; }
+    .btn-primary, .btn-ghost { padding: 14px 24px; text-align: center; flex: 1 1 auto; }
+    .hero-stats { gap: 24px; flex-wrap: wrap; row-gap: 20px; }
+    .stat-number { font-size: 22px; }
     .about-grid, .contact-grid { grid-template-columns: 1fr; }
-    .projects-grid { grid-template-columns: 1fr; }
-    .project-card.featured { grid-template-columns: 1fr; }
-    footer { padding: 32px 24px; flex-direction: column; gap: 12px; }
+    .info-row { flex-wrap: wrap; gap: 4px; }
+    .projects-grid { grid-template-columns: 1fr; gap: 20px; }
+    .project-card { padding: 24px; }
+    .project-card.featured { grid-template-columns: 1fr; padding: 24px; }
+    .project-card div[style*="grid-template-columns:1fr 1fr"] {
+      grid-template-columns: 1fr !important;
+    }
+    .project-metrics { flex-wrap: wrap; gap: 16px; }
+    .timeline-item { gap: 20px; padding: 20px 0; }
+    .timeline::before { left: 18px; }
+    .timeline-dot { width: 36px; height: 36px; font-size: 13px; }
+    section[id="journey"] > div[style*="grid-template-columns:1fr 1fr"] {
+      grid-template-columns: 1fr !important;
+      gap: 40px !important;
+    }
+    .email-card { padding: 28px; }
+    footer { padding: 32px 24px; flex-direction: column; gap: 12px; text-align: center; }
+  }
+
+  /* Very small phones */
+  @media (max-width: 380px) {
+    section { padding: 64px 16px; }
+    #hero { padding: 90px 16px 48px; }
+    h1 { font-size: 36px; }
+    .hero-desc { font-size: 15px; }
+    .photo-frame { width: 180px; height: 220px; }
+    .hero-stats { gap: 16px; }
+    .stat-number { font-size: 19px; }
+    .project-card, .project-card.featured { padding: 18px; }
+    .email-card { padding: 20px; }
   }
 </style>
 </head>
@@ -890,6 +955,7 @@
   <a href="#hero" class="nav-logo">AR.init()</a>
   <ul class="nav-links">
     <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
     <li><a href="#skills">Skills</a></li>
     <li><a href="#projects">Projects</a></li>
     <li><a href="#journey">Journey</a></li>
@@ -904,7 +970,7 @@
       <div class="hero-tag">AI/ML Engineer &amp; Builder</div>
       <h1>Hi, I'm <span class="name-highlight">Aditya Ranjan</span></h1>
       <p class="hero-desc">
-        2nd-year CSE student at SOA University, building things at the intersection of neural networks, real-world systems, and ideas that actually matter. I ship — from financial prediction models to deployed wellness platforms.
+        2nd-year CSE (AI/ML) student at SOA University, currently interning at Central Coalfields Limited (a Coal India subsidiary) and one of the students picked for Amazon's ML Summer School 2026. I ship — from financial prediction models to deployed wellness platforms.
       </p>
       <div class="hero-cta">
         <a href="#projects" class="btn-primary">View Projects</a>
@@ -920,8 +986,8 @@
           <span class="stat-label">Projects Shipped</span>
         </div>
         <div class="stat-item">
-          <span class="stat-number">Top 50</span>
-          <span class="stat-label">HackEnigma@ITER</span>
+          <span class="stat-number">MLSS '26</span>
+          <span class="stat-label">Amazon Selectee</span>
         </div>
       </div>
     </div>
@@ -934,7 +1000,7 @@
       </div>
       <div class="status-badge" style="margin-top:28px; position:static; transform:none; display:inline-flex;">
         <span class="status-dot"></span>
-        Open to Internships
+        Interning @ CCL, Coal India
       </div>
     </div>
   </div>
@@ -949,13 +1015,13 @@
   <div class="about-grid">
     <div class="about-text">
       <p>
-        I'm from Ranchi, currently studying CSE with an AI/ML specialisation at SOA University in Bhubaneswar. I didn't wait for a job to start building — I've shipped a production AI wellness platform and designed a novel neural architecture for financial prediction, both from scratch.
+        I'm from Ranchi, currently studying CSE with an AI/ML specialisation at SOA University in Bhubaneswar. I didn't wait for placement season to start building — I've shipped a production AI wellness platform, designed a novel neural architecture for financial prediction, and now I'm interning at Central Coalfields Limited, working on an internal LLM system that helps mining teams get to safety and compliance information faster.
       </p>
       <p>
-        My technical range spans Python and PyTorch for ML work, full-stack integration with Firebase and Next.js, and automation pipelines with n8n. I'm comfortable going deep on architecture decisions and equally comfortable cleaning up a messy dataset at 2am.
+        My technical range spans Python and PyTorch for ML work, full-stack integration with Firebase and Next.js, and automation pipelines with n8n. I'm comfortable going deep on architecture decisions and equally comfortable cleaning up a messy dataset at 2am. This July, I was picked for Amazon's ML Summer School 2026, running through the summer alongside everything else.
       </p>
       <p>
-        Right now I'm actively looking for internships where I can contribute to real problems — not just run tutorial code. If that sounds like your team, let's talk.
+        I'm still keeping an eye out for what's next — more internships, harder problems, anything that isn't tutorial code. If that sounds like your team, let's talk.
       </p>
     </div>
     <div class="about-info">
@@ -985,8 +1051,56 @@
       </div>
       <div class="info-row">
         <span class="info-key">Status</span>
-        <span class="info-val highlight">Open to Internships</span>
+        <span class="info-val highlight">Interning @ CCL</span>
       </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"><div class="divider-line"></div></div>
+
+<!-- EXPERIENCE -->
+<section id="experience" class="reveal">
+  <div class="section-tag">Experience</div>
+  <h2>Where I've actually worked.</h2>
+  <p class="section-sub">Real infrastructure, real constraints — not a hackathon sandbox.</p>
+
+  <div class="project-card featured">
+    <div>
+      <div class="project-badge">AI/ML Intern · Central Coalfields Limited (Coal India)</div>
+      <h3 class="project-title">Internal LLM Assistant for Mining Safety</h3>
+      <p class="project-desc">
+        Interning at CCL, a Coal India subsidiary, building a retrieval-augmented LLM system that helps mine-site teams pull up safety and compliance information faster. The whole thing runs air-gapped — everything happens on CCL's internal network, no external API calls, no data leaving the building.
+      </p>
+      <div class="project-stack">
+        <span class="tag">Python</span>
+        <span class="tag">RAG</span>
+        <span class="tag">LLMs</span>
+        <span class="tag">NLP</span>
+        <span class="tag">Air-gapped Systems</span>
+      </div>
+      <div class="project-metrics">
+        <div class="metric">
+          <span class="metric-val">PSU</span>
+          <span class="metric-label">Coal India Subsidiary</span>
+        </div>
+        <div class="metric">
+          <span class="metric-val">0</span>
+          <span class="metric-label">External API Calls</span>
+        </div>
+        <div class="metric">
+          <span class="metric-val">2026</span>
+          <span class="metric-label">Ongoing</span>
+        </div>
+      </div>
+    </div>
+    <div style="background:rgba(59,130,246,0.05);border:1px solid var(--border);border-radius:12px;padding:28px;font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.8;">
+      <div style="color:var(--accent2);margin-bottom:12px;font-size:13px;">// What this taught me</div>
+      <div>→ Designing for zero external dependencies</div>
+      <div>→ Working inside PSU-grade compliance constraints</div>
+      <div>→ Retrieval pipelines for domain-specific docs</div>
+      <div>→ Shipping software real teams actually use</div>
+      <div style="margin-top:16px; color:#facc15;">◐ Actively building</div>
     </div>
   </div>
 </section>
@@ -1007,12 +1121,14 @@
         <span class="tag">Java (DSA+OOP)</span>
         <span class="tag">JavaScript</span>
         <span class="tag">MySQL</span>
+        <span class="tag">DSA / CP</span>
       </div>
     </div>
     <div class="skill-card">
       <div class="skill-icon">🧠</div>
       <div class="skill-title">AI / ML</div>
       <div class="skill-tags">
+        <span class="tag">RAG / LLMs</span>
         <span class="tag learning">PyTorch</span>
         <span class="tag learning">NLP</span>
         <span class="tag learning">Anomaly Detection</span>
@@ -1056,7 +1172,7 @@
 <section id="projects" class="reveal">
   <div class="section-tag">Projects</div>
   <h2>Things I've shipped.</h2>
-  <p class="section-sub">Both projects are AI-assisted — one built with a team, one solo. Both real, both deployed or research-grade.</p>
+  <p class="section-sub">Two personal builds, both AI-assisted — one shipped with a team, one solo research project.</p>
 
   <div class="projects-grid">
     <!-- Juvo -->
@@ -1168,6 +1284,14 @@
       <h3 style="font-size:16px;color:var(--muted);font-family:var(--mono);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:24px;">Certifications</h3>
       <div class="timeline">
         <div class="timeline-item">
+          <div class="timeline-dot">📈</div>
+          <div class="timeline-content">
+            <div class="timeline-title">Amazon ML Summer School 2026</div>
+            <div class="timeline-meta">Jul 2026 – Present · Amazon</div>
+            <div class="timeline-desc">Selected for Amazon's applied ML program — weekend sessions on ML, deep learning, and MLOps running through the summer.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
           <div class="timeline-dot">🎓</div>
           <div class="timeline-content">
             <div class="timeline-title">Getting Started with AI</div>
@@ -1196,9 +1320,9 @@
   <h2>Let's build something.</h2>
   <div class="contact-grid">
     <div class="contact-text">
-      <h3>Open to internship opportunities.</h3>
+      <h3>Currently interning, always open to what's next.</h3>
       <p>
-        I'm actively applying for internships — AI, ML, SWE, product, whatever the right fit is. If you're working on an interesting problem and need someone who can ship, let's talk.
+        I'm interning at Central Coalfields Limited right now, but I'm still open to what comes after — AI, ML, SWE, product, whatever the right fit is. If you're working on an interesting problem and need someone who can ship, let's talk.
       </p>
       <div class="social-links">
         <a href="https://linkedin.com/in/aditya-ranjan-b541ba380" target="_blank" class="social-link">
