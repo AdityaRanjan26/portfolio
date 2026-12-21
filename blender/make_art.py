@@ -18,6 +18,7 @@ INTER_XB = '/usr/share/fonts/opentype/inter/InterDisplay-ExtraBold.otf'
 INTER_B = '/usr/share/fonts/opentype/inter/Inter-Bold.otf'
 INTER = '/usr/share/fonts/opentype/inter/Inter-Regular.otf'
 MONO = '/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-Bold.ttf'
+PHOTO = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'photo', 'aditya-ranjan.jpg')
 
 PAPER = (236, 232, 222)
 GRID = (214, 210, 200)
@@ -235,22 +236,26 @@ def poster_ar():
                 d.line([(x, y), (u, v)], fill=(40 + a // 2, 70 + a // 2, 150 + a // 2), width=1)
     for x, y in pts:
         d.ellipse([x - 3, y - 3, x + 3, y + 3], fill=(130, 170, 255))
-    glow = Image.new('RGB', (w, h), (0, 0, 0))
-    gd = ImageDraw.Draw(glow)
-    f = font(INTER_XB, 330)
-    tw = gd.textlength('AR', font=f)
-    gd.text(((w - tw) / 2, 250), 'AR', font=f, fill=(90, 140, 255))
-    glow = glow.filter(ImageFilter.GaussianBlur(28))
-    im = Image.blend(im, Image.eval(glow, lambda c: c), 0.0)
-    im.paste(glow, (0, 0), glow.convert('L'))
+    # the portrait, framed, where the monogram used to be (a soft blue glow behind it, like the old lettering)
+    photo = Image.open(PHOTO).convert('RGB')
+    px0, py0, px1, py1 = 92, 70, w - 92, 650
+    bw, bh = px1 - px0, py1 - py0
+    sw = photo.width; sh = round(sw * bh / bw)          # crop the full width, from just above the head down
+    top = min(max(0, round(photo.height * 0.03)), photo.height - sh)
+    photo = photo.crop((0, top, sw, top + sh)).resize((bw, bh), Image.LANCZOS)
+    glow = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(glow).rectangle([px0 - 6, py0 - 6, px1 + 6, py1 + 6], fill=200)
+    glow = glow.filter(ImageFilter.GaussianBlur(26))
+    im.paste(Image.new('RGB', (w, h), (90, 140, 255)), (0, 0), glow)
+    im.paste(photo, (px0, py0))
     d = ImageDraw.Draw(im)
-    d.text(((w - tw) / 2, 250), 'AR', font=f, fill=(245, 247, 255))
-    f2 = font(INTER_B, 30)
+    d.rectangle([px0 - 8, py0 - 8, px1 + 7, py1 + 7], outline=(245, 247, 255), width=8)
+    f2 = font(INTER_B, 40)
     t2 = 'ADITYA RANJAN'
-    d.text(((w - d.textlength(t2, font=f2)) / 2, 690), t2, font=f2, fill=(220, 230, 255))
-    f3 = font(MONO, 18)
+    d.text(((w - d.textlength(t2, font=f2)) / 2, 680), t2, font=f2, fill=(220, 230, 255))
+    f3 = font(MONO, 22)
     t3 = 'AI / ML ENGINEER & BUILDER'
-    d.text(((w - d.textlength(t3, font=f3)) / 2, 740), t3, font=f3, fill=(150, 180, 255))
+    d.text(((w - d.textlength(t3, font=f3)) / 2, 738), t3, font=f3, fill=(150, 180, 255))
     d.rectangle([22, 22, w - 22, h - 22], outline=(80, 110, 200), width=2)
     save(im, 'poster-ar')
 

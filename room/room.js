@@ -424,7 +424,7 @@ document.getElementById('note-x').addEventListener('click', (e) => { e.stopPropa
 
 const ART = [
   { hot: 'poster_destress', src: 'poster-ship', t: 'I build AI systems that ship', d: 'Poster · Aditya Ranjan' },
-  { hot: 'poster_ball', src: 'poster-ar', t: 'AR', d: 'Monogram poster' },
+  { hot: 'poster_ball', src: 'poster-ar', t: 'Aditya Ranjan', d: 'AI/ML Engineer & Builder' },
   { hot: 'poster_reset', src: 'poster-whisper', t: 'Catch the whisper before it’s a fire', d: 'Poster · Temporal Risk Radar' },
   { hot: 'drawing0', src: 'draw-neuron', t: 'A neuron', d: 'Desk sketch' },
   { hot: 'drawing1', src: 'draw-attention', t: 'Attention', d: 'Desk sketch' },

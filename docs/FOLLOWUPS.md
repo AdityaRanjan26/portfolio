@@ -9,7 +9,7 @@ Things only Aditya can provide, and things that need Blender. Nothing here block
 - [ ] **Project links.** For each project in `data/site.json`, fill `links.github` and `links.demo`. `url` can point to a page that should open inside the Explorer window. Empty values stay hidden.
 - [ ] **CCL internship location.** Left blank in `lib/resume-data.js` (marked TODO) because it was not given.
 - [ ] **Music** (later). Set to the album *AUJLA SZN 1* for now; swap in any Spotify playlist or album link in `settings.spotifyPlaylist` in `data/site.json` (or the admin page).
-- [ ] **Profile photo** (optional). The About Me window and the login tile use small voxel portraits drawn in code (`apps/about.js`, `buildAvatar` in `sprites.js`).
+- [x] **Photo on the room poster.** The poster above the desk shows `blender/photo/aditya-ranjan.jpg` (drawn by `blender/make_art.py`, painted into the renders and films by `blender/repaint_renders.py`; link previews rebuilt by `blender/make_og.py`). The About Me window and the login tile keep their voxel portraits, which match the desktop style.
 - [x] **Production domain.** `https://portfolio-sooty-chi-78.vercel.app` (the résumé link) is in the Open Graph tags, canonical links, `sitemap.xml` and `robots.txt`.
 - [ ] **Vercel environment variables.** `ADMIN_PASSWORD`, `SESSION_SECRET`, `BLOB_READ_WRITE_TOKEN`, plus the optional ones. See the README.
 
