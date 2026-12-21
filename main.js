@@ -897,15 +897,16 @@ function gpuCost() {
   return performance.now() - t;
 }
 function trackFrame(now, dt) {
+  stats.frames++;
   stats.win.push(dt); if (stats.win.length > 120) stats.win.shift();
   adaptT += dt;
   if (!SHOT && slowLevel < 4 && adaptT > 3000 && stats.win.length >= 120) {
     const avg = stats.win.reduce((a, b) => a + b, 0) / stats.win.length;
     // slow on average AND hardly ever on time (a throttled tab still has bursts of on-time frames) AND the card itself is slow
     const onTime = stats.win.filter((d) => d < 20).length / stats.win.length;
-    if (avg > 21) {
+    if (avg > 18.5) {
       stats.cost = onTime < 0.25 ? Math.min(gpuCost(), gpuCost()) : 0;
-      if (stats.cost > 17) {
+      if (stats.cost > 13) {
         const next = LADDER.find((d) => d < DPR - 0.01);
         if (next) setDPR(next);
         slowLevel++; stats.dropped = true;
@@ -971,11 +972,11 @@ function loop(now) {
   ptr.moved = false;
   // Where the hill is not seen, or need not move at full speed, it is not drawn:
   //  - a full-size window covers it (someone is watching a video or reading): nothing to draw at all
-  //  - on the CRT in the room, on a machine that is struggling, or while a video plays in a window: half rate once the
+  //  - on a machine that is struggling, or while a video plays in a window: half rate once the
   //    pointer has been still for two seconds
   if (now - mediaCheck > 500) { mediaCheck = now; mediaOn = false; for (const v of document.getElementsByTagName('video')) if (!v.paused && !v.ended) { mediaOn = true; break; } }
   const covered = !camMoving && !todFrom && wm.coversDesktop();
-  const eco = (ROOM || slowLevel > 0 || mediaOn) && !camMoving && !todFrom && now - ptr.t > 2000;
+  const eco = (slowLevel > 0 || mediaOn) && !camMoving && !todFrom && now - ptr.t > 2000;
   halfTick = !halfTick;
   render(covered || (eco && halfTick));
 }
@@ -1003,11 +1004,20 @@ async function start() {
   cursor.visible = false; cursorProxy.visible = false;
   cursor.position.copy(CUR_HERO); cursorProxy.position.copy(CUR_HERO);
   setTimeOfDay(initialTimeOfDay(), { instant: true, remember: false });
+  try { await Promise.all([renderer.compileAsync(scene, camera), fxRenderer.compileAsync(fxScene, camera)]); } catch (_) {}
   renderOnce();
   window.__kzReady = true;
+  // In the room, the desktop is loaded ahead of time asleep (?standby) and only draws while it is on the glass: the room
+  // says 'wake' when it shows it and 'sleep' when the camera pulls back, so the two pages never draw at the same time.
+  let shown = false, awake = !(ROOM && params.has('standby'));
+  const run = () => setPaused(!(shown && awake));
+  if (ROOM) addEventListener('message', (e) => {
+    if (e.origin !== location.origin || !e.data) return;
+    if (e.data.kz === 'wake' || e.data.kz === 'sleep') { awake = e.data.kz === 'wake'; run(); }
+  });
   shell.start({
-    showDesktop() { setPaused(false); },
-    hideDesktop() { setPaused(true); },
+    showDesktop() { shown = true; run(); },
+    hideDesktop() { shown = false; run(); },
   });
 }
 start();

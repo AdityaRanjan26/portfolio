@@ -24,7 +24,7 @@ const SLUG = ((location.pathname.match(/^\/hi\/([a-z0-9-]{1,40})\/?$/i) || [])[1
 const siteP = fetch('/api/site').then((r) => (r.ok ? r.json() : Promise.reject())).catch(() => fetch('/data/site.json').then((r) => r.json())).catch(() => ({ settings: {}, projects: [] }));
 const linkP = SLUG ? fetch('/api/link?s=' + encodeURIComponent(SLUG)).then((r) => (r.ok ? r.json() : null)).then((j) => (j && j.ok ? j : null)).catch(() => null) : Promise.resolve(null);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: SHOT });
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: SHOT });
 renderer.setPixelRatio(DPR);
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -298,9 +298,9 @@ const glowMat = new THREE.ShaderMaterial({
 
 // ---------------------------------------------------------------- the push-in as a short pre-rendered film
 // Moving between the two renders by re-projection always leaves thin seams where one thing passes in front of another.
-// So the move itself is 48 real Blender frames along the same camera path, played as a film behind the live extras
+// So the move itself is 48 real Blender frames (motion-interpolated to 60 fps) along the same camera path, played as a film behind the live extras
 // (screen, notes, fairy-light glow, dust), which stay in register because the page moves its camera along that path too.
-const PATH = { frames: 48, fps: 24, t0: Math.tan(36 * Math.PI / 180), t1: Math.tan(meta.camB.fov * Math.PI / 360) };
+const PATH = { frames: 118, fps: 60, t0: Math.tan(36 * Math.PI / 180), t1: Math.tan(meta.camB.fov * Math.PI / 360) };
 const filmMat = new THREE.ShaderMaterial({
   uniforms: { tV: { value: null }, uScale: { value: new THREE.Vector2(1, 1) } },
   vertexShader: `uniform vec2 uScale; varying vec2 vUv; void main(){ vUv = 0.5 + position.xy * uScale * 0.5; gl_Position = vec4(position.xy, 0.9999, 1.0); }`,
@@ -637,17 +637,18 @@ function tellSite(target) {
   const m = /^project:(.+)$/.exec(target.id);
   try { iframe.contentWindow.postMessage(m ? { kz: 'open', id: 'browser', args: { projectId: m[1] } } : { kz: 'open', id: target.id, args: target.args || null }, location.origin); } catch (_) {}
 }
-function ensureIframe(target) {
+function ensureIframe(target, standby) {
   if (iframe) { if (target) { if (siteReady) tellSite(target); else queued = target; } return; }
-  try { localStorage.setItem('kz.seen', '1'); } catch (_) {}
   iframe = document.createElement('iframe');
   fitIframe(parseFloat(crt.style.width), parseFloat(crt.style.height));
-  iframe.src = siteUrl(target); iframe.title = 'Aditya XP portfolio'; iframe.allow = 'autoplay; encrypted-media; fullscreen; clipboard-write';
+  iframe.src = siteUrl(target) + (standby ? '&standby=1' : ''); iframe.title = 'Aditya XP portfolio'; iframe.allow = 'autoplay; encrypted-media; fullscreen; clipboard-write';
   crt.prepend(iframe);
   setTimeout(() => { if (!siteReady) { siteReady = true; reveal(); } }, 9000);      // never leave the glass waiting for a slow load
 }
+function tellAwake(on) { try { iframe && iframe.contentWindow.postMessage({ kz: on ? 'wake' : 'sleep' }, location.origin); } catch (_) {} }
 function reveal() {     // the live site goes on the glass only once it has drawn its desktop, so there is no blank frame in between
   if (!zoomed || !siteReady || crt.classList.contains('on')) return;
+  tellAwake(true);
   if (queued) { tellSite(queued); queued = null; }
   crt.classList.add('on'); try { iframe.focus(); } catch (_) {}
   revealAt = performance.now(); kick();
@@ -661,6 +662,22 @@ addEventListener('message', (e) => {
   }
 });
 const REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)');
+// size the glass area as it will be once parked, so the site inside loads at its real desktop size
+function sizeCrt() {
+  const p = parkPose();
+  const sp = camera.position.clone(), sq = camera.quaternion.clone(), su = camera.up.clone(), sf = camera.fov;
+  camera.up.copy(UP); setFov(p.fov); camera.position.copy(p.pos); camera.lookAt(p.look); camera.updateMatrixWorld(); placeCrt();
+  camera.up.copy(su); setFov(sf); camera.position.copy(sp); camera.quaternion.copy(sq); camera.updateMatrixWorld();
+  return p;
+}
+// The desktop is a whole 3D page of its own, and starting it (building the hill, compiling its shaders) takes the main
+// thread for a moment. Done during the push-in, that moment is a stutter in the middle of the move, so it is loaded
+// ahead, asleep, while the room just sits there; the push-in then only has to wake it.
+function preloadSite() {
+  if (iframe || zoom || zoomed || SHOT || params.has('nopreload')) return;
+  if (performance.now() - lastInput < 1200) { setTimeout(preloadSite, 1200); return; }    // not while someone is moving around
+  sizeCrt(); ensureIframe(null, true); quietUntil = performance.now() + 4000; slowMs = 0;
+}
 function enter(fast, target) {
   if (zoom) return;
   if (REDUCED_MOTION.matches) fast = true;   // less motion asked for: the short push-in, no long camera move
@@ -670,11 +687,8 @@ function enter(fast, target) {
   closeLane(); closeArt(); setHover(null);
   if (bootT < 0) { bootT = 0; power = 0.001; }
   hint.classList.remove('on'); lampTarget = 1; radio.duck(0.35);
-  const p = parkPose();
-  // size the glass area first (as it will be once parked), so the site inside loads at its real desktop size
-  const sp = camera.position.clone(), sq = camera.quaternion.clone(), su = camera.up.clone(), sf = camera.fov;
-  camera.up.copy(UP); setFov(p.fov); camera.position.copy(p.pos); camera.lookAt(p.look); camera.updateMatrixWorld(); placeCrt();
-  camera.up.copy(su); setFov(sf); camera.position.copy(sp); camera.quaternion.copy(sq); camera.updateMatrixWorld();
+  const p = sizeCrt();
+  try { localStorage.setItem('kz.seen', '1'); } catch (_) {}
   ensureIframe(target);
   const f = ZF ? null : startFilm('in', fast ? 2.4 : 1);
   zoom = { t0: performance.now(), dur: fast ? 800 : 2000, from: f ? camPos0.clone() : camera.position.clone(), fromLook: lookTarget.clone(), to: p.pos, toLook: p.look, upFrom: camUp.clone(), upTo: UP, fovFrom: roomFov(), fovTo: p.fov, dir: 'in', film: f };
@@ -684,6 +698,7 @@ function enter(fast, target) {
 function leave() {
   if (zoom || !zoomed) return;
   zoomed = false; document.body.classList.remove('zoomed'); crt.classList.remove('on'); crtMat.uniforms.uBlank.value = 0; radio.duck(1);
+  tellAwake(false);      // the desktop stops drawing while it is off the glass, so the room has the graphics card to itself
   const f = ZF ? null : startFilm('out', 1.3);
   zoom = { t0: performance.now(), dur: 1500, from: camera.position.clone(), fromLook: screenCenter.clone(), to: camPos0.clone(), toLook: lookTarget.clone(), upFrom: UP, upTo: camUp.clone(), fovFrom: camera.fov, fovTo: roomFov(), dir: 'out', film: f };
   kick();
@@ -720,20 +735,30 @@ addEventListener('keydown', (e) => {
   else if (lb.classList.contains('on')) { if (e.key === 'ArrowLeft') openArt(artIdx - 1); else if (e.key === 'ArrowRight') openArt(artIdx + 1); }
   else if (!zoomed && !lane.classList.contains('on') && (e.key === 'Enter' || e.key === ' ')) enter(false);
 });
-addEventListener('resize', () => {
-  const d = pickDpr();
+// Adaptive resolution: if frames keep missing 60 fps, draw the 3D at a lower pixel ratio (the text and buttons are DOM and
+// stay sharp). A machine that keeps up never takes a step.
+let dprScale = 1, slowMs = 0, quietUntil = performance.now() + 4000;     // not while things are still loading
+const dprFloor = () => Math.max(0.75, Math.min(1, pickDpr()) * 0.8);
+function adapt(rawDt) {
+  if (SHOT || rawDt > 250 || document.hidden || performance.now() < quietUntil) return;          // a stall from a background tab or a load is not a slow card
+  slowMs = rawDt > 19.5 ? slowMs + rawDt : Math.max(0, slowMs - rawDt * 0.6);
+  if (slowMs > 1500 && pickDpr() * dprScale > dprFloor() + 0.01) { dprScale = Math.max(dprFloor() / pickDpr(), dprScale * 0.82); slowMs = 0; applySize(); }
+}
+function applySize() {
+  const d = Math.max(dprFloor(), pickDpr() * dprScale);
   if (d !== DPR) { DPR = d; renderer.setPixelRatio(d); composer.setPixelRatio(d); dustMat.uniforms.uDpr.value = d; glowMat.uniforms.uDpr.value = d; }
   renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
   bloom.setSize(innerWidth / 2, innerHeight / 2); finish.uniforms.uRes.value.set(innerWidth, innerHeight); fitFov();
   if (zoomed) { const p = parkPose(); camera.up.copy(UP); setFov(p.fov); camera.position.copy(p.pos); camera.lookAt(p.look); camera.updateMatrixWorld(); placeCrt(); crtMat.uniforms.uBlank.value = 0; revealAt = performance.now() - 500; }
   else if (zoom) { zoom.fovTo = zoom.dir === 'in' ? parkPose().fov : roomFov(); }
-  kick();
-});
+}
+addEventListener('resize', () => { applySize(); kick(); });
 // the close-up render streams in behind the scenes; the zoom uses it as soon as it is there
 loadTex('/room/projB.jpg').then((t) => { roomMat.uniforms.tB.value = t; roomMat.uniforms.uHasB.value = 1; kick(); }).catch(() => {});
 setTimeout(loadOff, 4000);
 setTimeout(loadFilm, 1200);
 setTimeout(() => radio.warm(), 6000);      // fetch the station list ahead of the first click on the radio
+setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(preloadSite, { timeout: 3000 }) : preloadSite()), 3000);
 window.__kzRoom = { get radio() { return radio.state; }, get dpr() { return DPR; }, get film() { return film.visible; }, get ready() { return Object.fromEntries(Object.entries(films).map(([k, f]) => [k, f.v.readyState])); } };   // for tests
 
 // ---------------------------------------------------------------- who came by (no cookies, no IP kept): shown on the admin page
@@ -771,21 +796,22 @@ linkP.then((l) => {
 const ZF = Number(params.get('zf') || 0);   // debugging: hold the zoom part-way
 const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const t0 = performance.now();
-let last = t0, running = false, firstFrame = true, halfTick = false, lipCur = 0;
+let last = t0, running = false, firstFrame = true, lipCur = 0, scrWasBusy = true;
 const look = new THREE.Vector3(), par = new THREE.Vector3();
 setTimeout(() => { if (bootT < 0) { bootT = 0; power = 0.001; } }, SHOT ? 0 : 900);
 setTimeout(() => { if (!zoom && !zoomed) hint.classList.add('on'); }, 2400);
 function kick() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
 function frame(now) {
-  // while the room just sits there (no pointer movement, no camera move) the slow drift, dust and twinkle are drawn at
-  // half rate: it looks the same and halves the load
-  if (!SHOT && !firstFrame && !zoom && !zoomed && now - lastInput > 1500 && (halfTick = !halfTick)) { requestAnimationFrame(frame); return; }
+  if (!firstFrame && !zoom && !zoomed) adapt(now - last);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   const t = (now - t0) / 1000;
   if (bootT >= 0) { bootT += SHOT ? 6 : dt; power = Math.min(1, power + dt * 1.6); if (SHOT) power = 1; }
   const wasSaver = saver; saver = !zoom && !zoomed && now - lastInput > 45000 && !lane.classList.contains('on') && !lb.classList.contains('on');
   if (saver && !wasSaver) found('screensaver');
-  drawScreen(dt); scrTex.needsUpdate = true;
+  // the tube's picture is a 1024 x 768 canvas: redraw and re-upload it only while it changes (boot, fade-in, screensaver)
+  const scrBusy = bootT < 4.1 || saver || !(desk.complete && desk.naturalWidth);
+  if (scrBusy || scrWasBusy) { drawScreen(dt); scrTex.needsUpdate = true; }
+  scrWasBusy = scrBusy;
   crtMat.uniforms.uTime.value = t; crtMat.uniforms.uPower.value = power;
   beamMat.uniforms.uTime.value = t; dustMat.uniforms.uTime.value = t; glowMat.uniforms.uTime.value = t; finish.uniforms.uTime.value = t;
   if (pendingMove) { setHover(pick(pendingMove[0], pendingMove[1]), pendingMove[0], pendingMove[1]); pendingMove = null; }

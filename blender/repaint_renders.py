@@ -15,6 +15,7 @@ import io
 import json
 import math
 import os
+import shutil
 import subprocess
 import sys
 
@@ -409,11 +410,21 @@ def films(olds, news, tmp):
         Image.fromarray(np.clip(arr + 0.5, 0, 255).astype(np.uint8)).save(os.path.join(tmp, 'g%03d.png' % i))
         print('frame', i, end='\r')
     vf = 'scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p'
-    enc = ['-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-g', '8', '-bf', '0', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+    enc = ['-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-g', '30', '-bf', '0', '-color_primaries', 'bt709', '-color_trc', 'bt709',
            '-colorspace', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', '-an']
-    g = os.path.join(tmp, 'g%03d.png')
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '24', '-i', g, '-vf', vf, *enc, os.path.join(SITE, 'push-in.mp4')], check=True)
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '24', '-i', g, '-vf', 'reverse,' + vf, *enc, os.path.join(SITE, 'push-out.mp4')], check=True)
+    # 48 rendered frames, motion-interpolated to 118 frames at 60 fps (room.js PATH: frames 118, fps 60). The input rate
+    # 2820/117 puts source frame 47 exactly on output frame 117, so the film still starts and ends on real renders;
+    # the last frame is repeated twice so the interpolator has something past the end.
+    for k in (48, 49):
+        shutil.copyfile(os.path.join(tmp, 'g047.png'), os.path.join(tmp, 'g%03d.png' % k))
+    h = os.path.join(tmp, 'h60')
+    shutil.rmtree(h, ignore_errors=True); os.makedirs(h)
+    mi = 'minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:me=umh:mb_size=8:search_param=96:vsbmc=1:scd=none'
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '2820/117', '-i', os.path.join(tmp, 'g%03d.png'), '-vf', mi,
+                    '-frames:v', '118', os.path.join(h, 'h%03d.png')], check=True)
+    g = os.path.join(h, 'h%03d.png')
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '60', '-i', g, '-vf', vf, *enc, os.path.join(SITE, 'push-in.mp4')], check=True)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '60', '-i', g, '-vf', 'reverse,' + vf, *enc, os.path.join(SITE, 'push-out.mp4')], check=True)
     print('\nre-encoded push-in.mp4 and push-out.mp4')
 
 
