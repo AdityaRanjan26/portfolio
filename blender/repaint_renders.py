@@ -2,7 +2,7 @@
 without Blender. Used when the art changes but nobody can re-render (see docs/FOLLOWUPS.md).
 
 How it works: every piece is a flat rectangle at a known 3D pose (from build_room.py / props3.py and the
-hot boxes in site/room/room.json). For each target image we know the exact camera (projA, projB, projA_off,
+hot boxes in room/room.json). For each target image we know the exact camera (projA, projB, projA_off,
 the loading poster and each of the 48 push-in film frames, using the same path maths as tail3.py), so a
 piece's four corners project to a quad and the texture maps in with one homography. The light that fell on
 the old texture is recovered as a smooth per-channel ratio (render / old texture, both blurred) and laid
@@ -22,8 +22,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = os.path.join(ROOT, 'site', 'room')
-TEX = os.path.join(ROOT, 'room', 'tex')
+SITE = os.path.join(ROOT, 'room')      # the served room (the original project kept it under site/room)
+TEX = os.path.join(ROOT, 'blender', 'tex')
 META = json.load(open(os.path.join(SITE, 'room.json')))
 # The original textures and renders are not kept in this repository. Point ORIGINAL_REPO at a clone of the
 # original project (the URL is in CREDITS.md); ORIGINAL_REV picks the revision, HEAD by default.
@@ -142,7 +142,7 @@ for _i, ((_w, _h, _d), _tilt, _title) in enumerate(zip([(0.030, 0.235, 0.16), (0
     _r = wall_rect((_cx, 0.66 - _d / 2 - 0.0014, DZ + _h / 2), _w * 0.62, _h - 0.075, _tilt)   # TL, TR, BR, BL of the spine face
     SPINES.append(([_r[3], _r[0], _r[1], _r[2]], _title, _w))     # text runs up the spine, letter tops to the left
     _bx += _w + 0.0015
-# the CRT glass shows a screenshot of the desktop (site/room/desktop.jpg) in every render
+# the CRT glass shows a screenshot of the desktop (room/desktop.jpg) in every render
 SCREEN = wall_rect(SC, META['screen']['w'], META['screen']['h'], 0.0)
 BADGE = wall_rect((MX - CW / 2 + 0.07 + 0.026, MY - 0.02 - CD / 2 - 0.0015, MZ + 0.024 + 0.0055), 0.066, 0.020, 0.0)
 
@@ -423,4 +423,4 @@ if __name__ == '__main__':
     if 'stills' in what:
         stills(olds, news)
     if 'films' in what:
-        films(olds, news, os.environ.get('TMPDIR_FRAMES', os.path.join(ROOT, 'room', 'build', 'repaint')))
+        films(olds, news, os.environ.get('TMPDIR_FRAMES', os.path.join(ROOT, 'blender', 'build', 'repaint')))

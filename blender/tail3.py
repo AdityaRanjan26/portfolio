@@ -9,7 +9,7 @@ for cm in [m for m in bpy.data.materials if m.name == 'curtain']:
     nt.links.new(b.outputs['BSDF'], mx.inputs[1]); nt.links.new(tr.outputs['BSDF'], mx.inputs[2]); nt.links.new(mx.outputs['Shader'], out.inputs['Surface'])
 # screen shows the real desktop (so the glow on the keys has the right colours)
 sm = bpy.data.materials['screen']; nt = sm.node_tree; b = nt.nodes['Principled BSDF']
-dimg = os.path.join(HERE, '..', 'site', 'room', 'desktop.jpg')
+dimg = os.path.join(HERE, '..', 'room', 'desktop.jpg')
 if os.path.exists(dimg):
     tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = bpy.data.images.load(dimg)
     nt.links.new(tex.outputs['Color'], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 2.2

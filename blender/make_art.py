@@ -1,7 +1,7 @@
 """Draws the room's wall art (posters, desk sketches, notebook covers) with Pillow.
 
 Writes each piece twice: room/tex/<name>.png (Blender textures for build_room.py / props3.py)
-and site/room/art/<name>.jpg (the lightbox images in the live room).
+and room/art/<name>.jpg (the lightbox images in the live room).
 Run from the repo root:  python3 room/make_art.py
 """
 import math
@@ -11,8 +11,8 @@ import random
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TEX = os.path.join(ROOT, 'room', 'tex')
-ART = os.path.join(ROOT, 'site', 'room', 'art')
+TEX = os.path.join(ROOT, 'blender', 'tex')
+ART = os.path.join(ROOT, 'room', 'art')
 
 INTER_XB = '/usr/share/fonts/opentype/inter/InterDisplay-ExtraBold.otf'
 INTER_B = '/usr/share/fonts/opentype/inter/Inter-Bold.otf'

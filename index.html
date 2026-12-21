@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+  // the portfolio starts in the 3D room: a plain visit to / goes to /room. The room loads this page with ?room=1,
+  // and deep links (?desktop, ?open=...) and screenshots (?shot) stay here.
+  if (window.top === window.self && !/[?&](room|desktop|open|shot|webgl|stay)\b/.test(location.search)) location.replace('/room' + location.hash);
+</script>
 <title>Aditya Ranjan | AI/ML Engineer</title>
 <meta name="description" content="Aditya Ranjan is an AI/ML engineer and builder: RAG and LLM systems, applied ML and hackathon-tested products. B.Tech CSE (AI/ML) at SOA University (ITER), Bhubaneswar. Browse the résumé, projects and contact details on a playful 3D desktop.">
 <meta name="author" content="Aditya Ranjan">
@@ -11,15 +16,16 @@
 <meta property="og:site_name" content="Aditya XP">
 <meta property="og:title" content="Aditya Ranjan | AI/ML Engineer">
 <meta property="og:description" content="I build AI systems that ship. Résumé, projects and a way to say hello, on a voxel desktop floating over a grassy hill.">
-<!-- TODO(deploy): make og:image and og:url absolute once the production domain is known -->
-<meta property="og:image" content="/og.png">
+<meta property="og:url" content="https://portfolio-sooty-chi-78.vercel.app/">
+<meta property="og:image" content="https://portfolio-sooty-chi-78.vercel.app/og.png">
+<link rel="canonical" href="https://portfolio-sooty-chi-78.vercel.app/room">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Aditya Ranjan, AI/ML Engineer and Builder">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Aditya Ranjan | AI/ML Engineer">
 <meta name="twitter:description" content="I build AI systems that ship. RAG and LLM systems, applied ML, hackathon-tested products.">
-<meta name="twitter:image" content="/og.png">
+<meta name="twitter:image" content="https://portfolio-sooty-chi-78.vercel.app/og.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">

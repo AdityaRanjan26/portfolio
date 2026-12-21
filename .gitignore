@@ -4,23 +4,21 @@ ADMIN-PASSWORD.txt
 .vercel/
 node_modules/
 .DS_Store
-site/dev/.data/
+dev/.data/
 
 # copies and scratch
-room-deploy/
 spike/
 docs/reference/
 # screenshots of the original site: they show the original author's personal content, so they stay local
 docs/before/
 
 # Blender output
-room/build/
-room/build_room3.py
-room/__pycache__/
+blender/build/
+blender/build_room3.py
+blender/__pycache__/
 # old working copies
-room/*.v[0-9].py
-room/web-*
+blender/*.v[0-9].py
+blender/web-*
 
 # keep the env template
 !.env.example
-!site/.env.example

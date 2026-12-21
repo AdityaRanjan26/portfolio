@@ -4,7 +4,7 @@ The portfolio of **Aditya Ranjan**, AI/ML Engineer & Builder. *I build AI system
 
 Walk into a sunlit 3D bedroom, click the old computer, and the camera pushes in to the monitor where a voxel, XP-style desktop is running. The résumé, projects, contact form, guestbook and a handful of original games all live in windows on that desktop.
 
-- **Room:** `/room` (the 3D bedroom, then the desktop on the CRT)
+- **Room:** `/` and `/room` (the 3D bedroom, then the desktop on the CRT). A plain visit to `/` goes to `/room`; `/?desktop` opens the desktop on its own.
 - **Desktop only:** `/`
 - **Plain version** (no WebGL, no JavaScript, screen readers): `/static`
 
@@ -33,32 +33,31 @@ Walk into a sunlit 3D bedroom, click the old computer, and the camera pushes in 
 
 | What | File |
 |---|---|
-| Name, role, bio, email, LinkedIn, GitHub, playlist, the four projects | `site/data/site.json` (also editable in `/admin` once Blob is connected) |
-| Résumé text, highlights, skills, credentials | `site/lib/resume-data.js` |
-| Downloadable résumé | `site/assets/Aditya-Ranjan-Resume.pdf` (a stand-in printed from the on-screen résumé: **replace it with the real PDF**) |
-| Plain fallback page | `site/static.html` |
-| Room wall art (posters, desk sketches, notebook covers) | `room/make_art.py` writes `room/tex/*.png` and `site/room/art/*.jpg` |
-| Page title, meta, Open Graph | `site/index.html`, `site/room/index.html`, `site/og.png`, `site/room/og.jpg` |
+| Name, role, bio, email, LinkedIn, GitHub, playlist, the four projects | `data/site.json` (also editable in `/admin` once Blob is connected) |
+| Résumé text, highlights, skills, credentials | `lib/resume-data.js` |
+| Downloadable résumé | `assets/Aditya-Ranjan-Resume.pdf` (a stand-in printed from the on-screen résumé: **replace it with the real PDF**) |
+| Plain fallback page | `static.html` |
+| Room wall art (posters, desk sketches, notebook covers) | `blender/make_art.py` writes `blender/tex/*.png` and `room/art/*.jpg` |
+| Page title, meta, Open Graph | `index.html`, `room/index.html`, `og.png`, `room/og.jpg` |
 
-**TODO: project links.** Each project in `site/data/site.json` has `"url"` (a page to open inside the browser window) and `"links": { "github": "", "demo": "" }`. Fill in real URLs and the buttons appear; empty ones stay hidden.
+**TODO: project links.** Each project in `data/site.json` has `"url"` (a page to open inside the browser window) and `"links": { "github": "", "demo": "" }`. Fill in real URLs and the buttons appear; empty ones stay hidden.
 
-To turn the music window on, put a playlist link in `settings.spotifyPlaylist` in `site/data/site.json` (or in the admin page).
+To turn the music window on, put a playlist link in `settings.spotifyPlaylist` in `data/site.json` (or in the admin page).
 
 ## Run it locally
 
 ```bash
-cd site
 cp .env.example .env.local   # optional: fill in what you want to test
 node dev/server.mjs          # http://127.0.0.1:7500  (room at /room, admin at /admin)
 ```
 
-No install step for the front end (three.js r187 loads from jsDelivr through an import map). Without `ADMIN_PASSWORD` the dev server makes up a one-off admin password and prints it in the terminal. Without `BLOB_READ_WRITE_TOKEN` it reads and writes `site/data/site.json` and `site/dev/.data/*.json` on disk. `DEV_NO_DEFAULTS=1` skips the made-up password, to see the site exactly as a deployment with no environment variables.
+No install step for the front end (three.js r187 loads from jsDelivr through an import map). Without `ADMIN_PASSWORD` the dev server makes up a one-off admin password and prints it in the terminal. Without `BLOB_READ_WRITE_TOKEN` it reads and writes `data/site.json` and `dev/.data/*.json` on disk. `DEV_NO_DEFAULTS=1` skips the made-up password, to see the site exactly as a deployment with no environment variables.
 
 Useful query flags: `/?desktop` skips boot and login, `/?open=resume` (or `projects`, `about`, `contact`, `snake` ...) opens a window directly, `/?open=project:avaran` opens one project.
 
 ## Environment variables
 
-Copy [`site/.env.example`](site/.env.example). None are needed for the portfolio itself to load: every static window works without them.
+Copy [`.env.example`](.env.example). None are needed for the portfolio itself to load: every static window works without them.
 
 | Variable | Needed for | Without it |
 |---|---|---|
@@ -73,15 +72,19 @@ Never commit real values. `.env*` files are git-ignored except `.env.example`.
 
 ## Deploy to Vercel
 
+This repository is already connected to the Vercel project behind **https://portfolio-sooty-chi-78.vercel.app** (the link on the résumé), which deploys `main`. The site sits at the repository root, so the project needs no special settings: Root Directory `./`, Framework preset **Other** (`vercel.json` sets `"framework": null`), no build command, no output directory.
+
+For a fresh project:
+
 1. Push this repository to GitHub.
-2. In Vercel: **Add New… → Project → Import** the repository.
-3. Set **Root Directory** to `site`. Framework preset: **Other**. Leave the build and output settings empty (the site is static files plus the functions in `site/api`).
+2. In Vercel: **Add New… → Project → Import** the repository. Keep the Root Directory at the repository root and the Framework preset at **Other**.
+3. Leave the build and output settings empty (the site is static files plus the functions in `api/`).
 4. **Storage → Blob → Create** a store and **Connect** it to the project. This adds `BLOB_READ_WRITE_TOKEN`.
 5. **Settings → Environment Variables**: add `ADMIN_PASSWORD` and `SESSION_SECRET` (and any optional ones from the table above) for Production, Preview and Development.
 6. **Deploy.** Then open `/admin`, log in, and check the projects. The first save copies `data/site.json` into Blob.
-7. After the first deploy, put the production domain into the TODO spots: `og:image`/`og:url` in `site/index.html` and `site/room/index.html` (social previews need absolute URLs), `site/sitemap.xml` and `site/robots.txt`.
+7. On a different domain, change `https://portfolio-sooty-chi-78.vercel.app` in `index.html`, `room/index.html`, `sitemap.xml` and `robots.txt` (social previews need absolute URLs).
 
-`deploy-room.sh` is an optional extra that ships a copy of `site/` to a second Vercel project; one project already serves both `/` and `/room`.
+`.vercelignore` keeps `docs/`, `blender/`, `dev/` and the Markdown files out of the deployment.
 
 ## How the room works
 
@@ -89,22 +92,22 @@ The room is not lit in the browser. Blender renders it from two viewpoints: the 
 
 The move from the chair to the monitor is a rendered 48-frame film played behind the live layers (screen, handwritten notes, fairy-light glow, dust in the sunbeam). The page moves its own camera along the identical path, so those layers stay in register with the film.
 
-Blender was not available when the content was swapped, so the new wall art, the ID card, the monitor badge, the CRT screen and the visible book spines were painted into the existing renders and every film frame by `room/repaint_renders.py` (exact camera maths, light carried over from the old pixels). Re-rendering in Blender gives a cleaner result: see [docs/FOLLOWUPS.md](docs/FOLLOWUPS.md).
+Blender was not available when the content was swapped, so the new wall art, the ID card, the monitor badge, the CRT screen and the visible book spines were painted into the existing renders and every film frame by `blender/repaint_renders.py` (exact camera maths, light carried over from the old pixels). Re-rendering in Blender gives a cleaner result: see [docs/FOLLOWUPS.md](docs/FOLLOWUPS.md).
 
 ## Layout
 
 ```
-site/            the website (static files + serverless functions)
-  index.html, main.js, world.js, shell.js, wm.js   XP desktop (three.js r187, plain ES modules, no bundler)
-  apps/          one module per window: resume, projects, music, games, guestbook ...
-  room/          the room page: room.js, renders, mesh, push-in films, artwork
-  api/           serverless functions (site data, contact, Spotify, links, guestbook, visits, admin)
-  admin/         admin page
-  assets/        the downloadable résumé
-  static.html    the plain fallback
-  dev/server.mjs local dev server
-room/            Blender build scripts (headless, Python), textures, make_art.py, repaint_renders.py
-docs/            REPLACE_CHECKLIST.md, FOLLOWUPS.md, before/after screenshots
+index.html, main.js, world.js, shell.js, wm.js   XP desktop (three.js r187, plain ES modules, no bundler)
+apps/          one module per window: resume, projects, music, games, guestbook ...
+room/          the room page: room.js, renders, mesh, push-in films, artwork
+api/           serverless functions (site data, contact, Spotify, links, guestbook, visits, admin)
+admin/         admin page
+data/          site.json: profile, projects, playlist
+assets/        the downloadable résumé
+static.html    the plain fallback
+dev/server.mjs local dev server (not deployed)
+blender/       Blender build scripts (headless, Python), textures, make_art.py, repaint_renders.py (not deployed)
+docs/          REPLACE_CHECKLIST.md, FOLLOWUPS.md, screenshots (not deployed)
 ```
 
 ## Rebuilding the room
@@ -112,14 +115,14 @@ docs/            REPLACE_CHECKLIST.md, FOLLOWUPS.md, before/after screenshots
 Needs Blender 5.x. The scene is fully procedural: no `.blend` file is required.
 
 ```bash
-python3 room/make_art.py                                    # wall art textures
-cd room
+python3 blender/make_art.py                                 # wall art textures
+cd blender
 python3 gen3.py                                             # assembles build_room3.py
 BLENDER=/path/to/blender
 $BLENDER --background --factory-startup --python build_room3.py -- preview my-label   # quick look
 $BLENDER --background --factory-startup --python build_room3.py -- final              # projA, projB, lamp-off, mesh, room.json
 $BLENDER --background --factory-startup --python build_room3.py -- path               # the 48 push-in frames
-./encode_path.sh                                            # push-in.mp4 / push-out.mp4
+./encode_path.sh                                            # room/push-in.mp4 / room/push-out.mp4
 ```
 
 Look used for the published renders: `EXPO=0.0 FILL=1.6 AMB=0.012 AMB_COL=0.45,0.55,0.85 SUN=20 FAIRY=9 LAMP=75 SKY=1.5`.

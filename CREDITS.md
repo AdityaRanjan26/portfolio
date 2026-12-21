@@ -18,6 +18,6 @@ Everything about the original author as a person: name, nickname, bio, résumé,
 ## New in this version
 
 - Content: Aditya Ranjan.
-- Room wall art (posters, desk sketches, notebook covers): drawn by `room/make_art.py`.
+- Room wall art (posters, desk sketches, notebook covers): drawn by `blender/make_art.py`.
 - New login avatar, About Me portrait, highlight badges, Open Graph image, icons, plain fallback page.
-- `room/repaint_renders.py`: paints the new art and labels into the existing renders and film frames without Blender.
+- `blender/repaint_renders.py`: paints the new art and labels into the existing renders and film frames without Blender.
