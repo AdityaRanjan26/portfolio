@@ -1,5 +1,5 @@
 // Aditya XP Control Panel (admin). Plain ES module, no framework.
-import { normalizeUrl, toEmbedUrl, detectType, providerName, slugify, spotifyPlaylistId, youtubeId } from './embed.js';
+import { normalizeUrl, toEmbedUrl, detectType, providerName, slugify, spotifySource, youtubeId } from './embed.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -248,10 +248,10 @@ function fillFeatured() {
 $('#st-featured').addEventListener('change', (e) => { site.settings.featured = e.target.value; markDirty(); });
 function spotifyHint() {
   const v = $('#settings-form').elements.spotifyPlaylist.value.trim();
-  const id = spotifyPlaylistId(v);
+  const src = spotifySource(v);
   const h = $('#sp-hint');
-  h.textContent = !v ? 'No playlist: the Media Player will use the saved snapshot.' : id ? `Playlist found: ${id}` : 'That does not look like a Spotify playlist link or embed code.';
-  h.style.color = v && !id ? '#b0250d' : '';
+  h.textContent = !v ? 'No music: the music window says "coming soon".' : src ? `${src.kind === 'album' ? 'Album' : 'Playlist'} found: ${src.id}` : 'That does not look like a Spotify playlist or album link, or an embed code.';
+  h.style.color = v && !src ? '#b0250d' : '';
 }
 $('#settings-form').addEventListener('input', (e) => {
   const k = e.target.name;

@@ -11,15 +11,17 @@ const API_TIMEOUT = 12000;
 const HINT_DELAY = 4000;
 
 // ------------------------------------------------------------------ helpers (exported for tests)
-// Accepts a playlist URL (any locale path), a spotify: URI, a pasted <iframe> embed code, or a bare id.
+// Accepts a playlist or album URL (any locale path), a spotify: URI, a pasted <iframe> embed code, or a bare
+// (playlist) id. Returns 'playlist/<id>' or 'album/<id>', the path Spotify uses for both the page and the embed.
 export function parsePlaylistId(input) {
   if (!input || typeof input !== 'string') return null;
   const s = input.trim();
-  const m = s.match(/playlist(?:\/|:|%3A)([A-Za-z0-9]{22})/i);
-  if (m) return m[1];
-  if (/^[A-Za-z0-9]{22}$/.test(s)) return s;
+  const m = s.match(/(playlist|album)(?:\/|:|%3A)([A-Za-z0-9]{22})/i);
+  if (m) return m[1].toLowerCase() + '/' + m[2];
+  if (/^[A-Za-z0-9]{22}$/.test(s)) return 'playlist/' + s;
   return null;
 }
+const isAlbum = (ref) => typeof ref === 'string' && ref.startsWith('album/');
 
 const trackId = (uri) => (typeof uri === 'string' ? (uri.match(/track[:/]([A-Za-z0-9]{22})/) || [])[1] : null) || null;
 
@@ -45,9 +47,9 @@ async function fetchJSON(url) {
   return r.json();
 }
 
-async function loadPlaylist(id) {
+async function loadPlaylist(ref) {
   try {
-    const d = await fetchJSON('/api/spotify?playlist=' + encodeURIComponent(id));
+    const d = await fetchJSON('/api/spotify?playlist=' + encodeURIComponent('https://open.spotify.com/' + ref));
     if (validPlaylist(d)) return d;
   } catch (_) { /* fall through to the snapshot */ }
   return null; // no list: the official embed still works
@@ -119,7 +121,7 @@ const MENUS = {
     { id: 'sort:artists', label: 'Sort by Artist', radio: 'sort' },
     { id: 'sort:ms', label: 'Sort by Duration', radio: 'sort' },
   ],
-  Favorites: [{ id: 'spotify', label: 'My Shazam Tracks on Spotify' }],
+  Favorites: [{ id: 'spotify', label: 'Open on Spotify' }],
   Tools: [{ id: 'noop', label: 'Folder Options...', disabled: true }],
   Help: [{ id: 'about-previews', label: 'Why do songs stop after 30 seconds?' }],
 };
@@ -210,10 +212,10 @@ export default {
             <div class="mu-cover"></div>
             <div class="mu-head-txt">
               <div class="mu-kind">Playlist</div>
-              <h1 class="mu-name">My Shazam Tracks</h1>
+              <h1 class="mu-name">My Music</h1>
               <div class="mu-meta"><span class="mu-owner"></span><span class="mu-count"></span></div>
-              <div class="mu-desc">Songs I Shazamed out in the wild, then kept on repeat.</div>
-              <a class="xp-btn mu-listen mu-spotify-link" target="_blank" rel="noopener noreferrer" title="Open My Shazam Tracks on open.spotify.com"><span class="mu-listen-ico"></span>Listen on Spotify</a>
+              <div class="mu-desc">Something to listen to while you look around.</div>
+              <a class="xp-btn mu-listen mu-spotify-link" target="_blank" rel="noopener noreferrer" title="Open on open.spotify.com"><span class="mu-listen-ico"></span>Listen on Spotify</a>
             </div>
           </header>
           <div class="mu-tablewrap xp-scroll" tabindex="0" aria-label="Tracks">
@@ -275,7 +277,7 @@ export default {
     const brand = icon('sun', 22); if (brand) $('.mu-brand').appendChild(brand);
 
     // ---------------------------------------------------------------- header
-    const playlistUrl = () => `https://open.spotify.com/playlist/${st.playlistId}`;
+    const playlistUrl = () => `https://open.spotify.com/${st.playlistId}`;
     function setCover(el, src, px) {
       el.textContent = '';
       const fallback = () => { el.textContent = ''; const i = icon('music', Math.round(px * 0.6)); if (i) el.appendChild(i); el.classList.add('no-art'); };
@@ -292,7 +294,8 @@ export default {
     function renderHeader() {
       const d = st.data;
       root.querySelectorAll('.mu-spotify-link').forEach((a) => { a.href = playlistUrl(); });
-      els.name.textContent = (d && d.name) || 'My Shazam Tracks';
+      els.name.textContent = (d && d.name) || 'My Music';
+      const kind = root.querySelector('.mu-kind'); if (kind) kind.textContent = isAlbum(st.playlistId) ? 'Album' : 'Playlist';
       els.owner.textContent = (d && d.owner) || '';
       const total = st.tracks.reduce((a, t) => a + (t.ms || 0), 0);
       els.count.textContent = st.tracks.length ? `${st.tracks.length} songs, ${fmtTotal(total)}` : '';
@@ -430,7 +433,7 @@ export default {
     function renderNow() {
       const t = st.tracks[st.cur];
       if (t) { els.nowTitle.textContent = t.title; els.nowArtist.textContent = t.artists; els.nowTitle.title = t.title; }
-      else if (!st.tracks.length && st.mode !== 'loading') { els.nowTitle.textContent = (st.data && st.data.name) || 'My playlist'; els.nowArtist.textContent = 'Spotify playlist'; }
+      else if (!st.tracks.length && st.mode !== 'loading') { els.nowTitle.textContent = (st.data && st.data.name) || 'My music'; els.nowArtist.textContent = isAlbum(st.playlistId) ? 'Spotify album' : 'Spotify playlist'; }
       const dur = st.dur || (t && t.ms) || 0;
       els.tot.textContent = els.totS.textContent = dur ? fmtTime(dur) : '-:--';
       renderPos();
@@ -798,7 +801,7 @@ export default {
       if (st.ctrl) { try { st.ctrl.destroy(); } catch (_) { /* gone */ } st.ctrl = null; }
       els.embed.textContent = '';
       const f = document.createElement('iframe');
-      f.src = `https://open.spotify.com/embed/playlist/${st.playlistId}?utm_source=generator`;
+      f.src = `https://open.spotify.com/embed/${st.playlistId}?utm_source=generator`;
       f.width = '100%'; f.height = '152';
       f.setAttribute('frameborder', '0');
       f.setAttribute('allow', EMBED_ALLOW);
@@ -813,7 +816,7 @@ export default {
       if (activeInstance && activeInstance !== instance) { try { activeInstance.destroy(); } catch (_) { /* gone */ } }
       activeInstance = instance;
       const first = st.tracks[0];
-      const uri = first && first.uri ? first.uri : `spotify:playlist:${st.playlistId}`;
+      const uri = first && first.uri ? first.uri : 'spotify:' + st.playlistId.replace('/', ':');
       if (first && first.uri) { st.cur = 0; st.loadedUri = first.uri; }
       let created = false;
       try {
@@ -865,7 +868,7 @@ export default {
         const soon = document.createElement('div');
         soon.className = 'mu-soon';
         soon.setAttribute('role', 'status');
-        soon.innerHTML = '<div class="mu-soon-card"><div class="mu-soon-disc" aria-hidden="true"></div><b>Playlist coming soon</b><p>The music I code to will live here. Check back later.</p></div>';
+        soon.innerHTML = '<div class="mu-soon-card"><div class="mu-soon-disc" aria-hidden="true"></div><b>Playlist coming soon</b><p>Music will live here. Check back later.</p></div>';
         root.append(soon);
         return;
       }

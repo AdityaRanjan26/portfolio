@@ -1,10 +1,10 @@
-// GET /api/spotify?playlist=<id | url | spotify:playlist:uri | iframe code>
+// GET /api/spotify?playlist=<id | playlist or album url | spotify: uri | iframe code>   (no param: settings.spotifyPlaylist)
 // -> { id, name, owner, cover, tracks: [{ title, artists, ms, uri }] }
 // Uses the Web API (client credentials) when SPOTIFY_CLIENT_ID/SECRET are set, otherwise the
 // public embed page's __NEXT_DATA__. 502 on failure.
 import { send, methodNotAllowed, query, fetchT, readCapped } from './_lib/http.js';
 import { getSite } from './_lib/store.js';
-import { spotifyPlaylistId } from '../admin/embed.js';
+import { spotifySource } from '../admin/embed.js';
 
 const DAY = 864e5;
 const cache = new Map(); // id -> { at, data }
@@ -26,19 +26,21 @@ async function appToken() {
   return token.value;
 }
 
-async function viaWebApi(id) {
+async function viaWebApi({ kind, id }) {
   const auth = { Authorization: `Bearer ${await appToken()}` };
-  const r = await fetchT(`https://api.spotify.com/v1/playlists/${id}?market=IN`, { headers: auth }, 8000);
-  if (!r.ok) throw new Error(`spotify playlist ${r.status}`);
+  const r = await fetchT(`https://api.spotify.com/v1/${kind}s/${id}?market=IN`, { headers: auth }, 8000);
+  if (!r.ok) throw new Error(`spotify ${kind} ${r.status}`);
   const p = await r.json();
+  const albumArt = kind === 'album' && p.images?.length ? p.images[p.images.length > 1 ? 1 : 0].url : '';
   // Newer API responses call the paging object `items`; older ones `tracks`.
   let page = p.items && !Array.isArray(p.items) ? p.items : p.tracks;
   const tracks = [];
   for (let n = 0; page && n < 20; n++) {
     for (const it of page.items || []) {
-      const t = it?.track || it?.item;
+      const t = it?.track || it?.item || (it?.uri ? it : null);      // album pages list the tracks themselves
       if (!t || !t.uri) continue;
-      tracks.push({ title: nbsp(t.name), artists: (t.artists || []).map((a) => nbsp(a.name)).join(', '), ms: t.duration_ms | 0, uri: t.uri, ...(t.album?.images?.length ? { art: t.album.images[t.album.images.length > 1 ? 1 : 0].url } : {}) });
+      const art = t.album?.images?.length ? t.album.images[t.album.images.length > 1 ? 1 : 0].url : albumArt;
+      tracks.push({ title: nbsp(t.name), artists: (t.artists || []).map((a) => nbsp(a.name)).join(', '), ms: t.duration_ms | 0, uri: t.uri, ...(art ? { art } : {}) });
     }
     if (!page.next) break;
     const nr = await fetchT(page.next, { headers: auth }, 8000);
@@ -46,11 +48,12 @@ async function viaWebApi(id) {
     page = await nr.json();
   }
   if (!tracks.length) throw new Error('spotify web api returned no tracks');
-  return { id, name: nbsp(p.name), owner: nbsp(p.owner?.display_name), cover: p.images?.[0]?.url || '', tracks, source: 'webapi' };
+  const owner = kind === 'album' ? (p.artists || []).map((a) => nbsp(a.name)).join(', ') : nbsp(p.owner?.display_name);
+  return { id, kind, name: nbsp(p.name), owner, cover: p.images?.[0]?.url || '', tracks, source: 'webapi' };
 }
 
-async function viaEmbed(id) {
-  const r = await fetchT(`https://open.spotify.com/embed/playlist/${id}`, {
+async function viaEmbed({ kind, id }) {
+  const r = await fetchT(`https://open.spotify.com/embed/${kind}/${id}`, {
     headers: {
       'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36',
       'Accept': 'text/html', 'Accept-Language': 'en',
@@ -62,10 +65,13 @@ async function viaEmbed(id) {
   if (!m) throw new Error('spotify embed: no __NEXT_DATA__');
   const e = JSON.parse(m[1])?.props?.pageProps?.state?.data?.entity;
   if (!e || !Array.isArray(e.trackList)) throw new Error('spotify embed: unexpected shape');
-  const sources = e.coverArt?.sources || [];
-  const cover = sources.slice().sort((a, b) => (b.width || 0) - (a.width || 0))[0]?.url || sources[0]?.url || '';
+  // playlists list their art under coverArt.sources ({url, width}); albums under visualIdentity.image ({url, maxWidth})
+  const sources = (e.coverArt?.sources?.length ? e.coverArt.sources : e.visualIdentity?.image) || [];
+  const w = (x) => x.width || x.maxWidth || 0;
+  const cover = sources.slice().sort((a, b) => w(b) - w(a))[0]?.url || sources[0]?.url || '';
   return {
     id,
+    kind,
     name: nbsp(e.name || e.title),
     owner: nbsp(e.subtitle || e.authors?.[0]?.name),
     cover,
@@ -86,22 +92,22 @@ export default async function handler(req, res) {
   }
   // no playlist set yet (settings.spotifyPlaylist is empty): an empty station, not an error
   if (!raw.trim()) return send(res, 200, { configured: false, tracks: [] });
-  const id = spotifyPlaylistId(raw);
-  if (!id) return send(res, 400, { error: 'bad_playlist', message: 'Give a Spotify playlist id, link, URI or embed code.' });
+  const src = spotifySource(raw);
+  if (!src) return send(res, 400, { error: 'bad_playlist', message: 'Give a Spotify playlist or album id, link, URI or embed code.' });
 
   // ?previews=1: the caller needs the 30-second clips, which only the embed page lists (the Web API no longer does)
   const previews = query(req).previews === '1';
-  const key = previews ? id + ':p' : id;
+  const key = `${src.kind}:${src.id}` + (previews ? ':p' : '');
   const hit = cache.get(key);
   const cacheHeaders = { 'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800' };
   if (hit && Date.now() - hit.at < DAY) return send(res, 200, hit.data, cacheHeaders);
 
   let data = null, err = null;
   if (!previews && process.env.SPOTIFY_CLIENT_ID && process.env.SPOTIFY_CLIENT_SECRET) {
-    try { data = await viaWebApi(id); } catch (e) { err = e; console.warn('[api/spotify] web api failed, trying embed:', e.message); }
+    try { data = await viaWebApi(src); } catch (e) { err = e; console.warn('[api/spotify] web api failed, trying embed:', e.message); }
   }
   if (!data) {
-    try { data = await viaEmbed(id); } catch (e) { err = e; }
+    try { data = await viaEmbed(src); } catch (e) { err = e; }
   }
   if (!data) {
     if (hit) return send(res, 200, hit.data, { 'Cache-Control': 'public, s-maxage=600' }); // stale beats nothing

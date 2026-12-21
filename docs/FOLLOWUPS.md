@@ -8,7 +8,7 @@ Things only Aditya can provide, and things that need Blender. Nothing here block
   - The PDF that came with the brief (`Aditya_Ranjan_Resume_Founders_Office.pdf`) was **not** used as the download. It names the internal CCL project and the regulations it covers, and includes the "reduced development cycle by 70%" line. The brief asks for the CCL description to stay generic and for that claim to be dropped. Check the PDF before publishing it. The phone number is fine in the PDF (the brief allows it there).
 - [ ] **Project links.** For each project in `data/site.json`, fill `links.github` and `links.demo`. `url` can point to a page that should open inside the Explorer window. Empty values stay hidden.
 - [ ] **CCL internship location.** Left blank in `lib/resume-data.js` (marked TODO) because it was not given.
-- [ ] **Spotify playlist** (optional). `settings.spotifyPlaylist` in `data/site.json` or the admin page. Until then the music window says "Playlist coming soon" and the room's radio stays quiet.
+- [ ] **Music** (later). Set to the album *AUJLA SZN 1* for now; swap in any Spotify playlist or album link in `settings.spotifyPlaylist` in `data/site.json` (or the admin page).
 - [ ] **Profile photo** (optional). The About Me window and the login tile use small voxel portraits drawn in code (`apps/about.js`, `buildAvatar` in `sprites.js`).
 - [x] **Production domain.** `https://portfolio-sooty-chi-78.vercel.app` (the résumé link) is in the Open Graph tags, canonical links, `sitemap.xml` and `robots.txt`.
 - [ ] **Vercel environment variables.** `ADMIN_PASSWORD`, `SESSION_SECRET`, `BLOB_READ_WRITE_TOKEN`, plus the optional ones. See the README.

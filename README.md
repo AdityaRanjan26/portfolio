@@ -24,7 +24,7 @@ Walk into a sunlit 3D bedroom, click the old computer, and the camera pushes in 
 - **My Resume**: the résumé as an A4 page (education, experience, projects, skills, credentials) with **Download** (the PDF) and Print.
 - **My Projects** and **Aditya Explorer**: the four projects. A project with a live URL opens it in the browser window; one without shows an in-window case page. Link buttons (GitHub, demo) appear only once a real URL is set.
 - **About Me**, **Contact Me** (mail form, falls back to the visitor's email app), Notepad, Paint, Recycle Bin.
-- **My Music**: shows "Playlist coming soon" until a Spotify playlist is set (see below).
+- **My Music**: plays the Spotify album or playlist set in `settings.spotifyPlaylist`; the radio in the room plays its 30-second previews. With nothing set it says "Playlist coming soon".
 - Seven original games: Mines, Solitaire, Pinball, Grass Snake, Inbox Zero, Reversi, Headline Rush.
 - Guestbook (starts empty), a Run box with a few secret commands (`help`), time of day (day / sunset / night).
 - Admin page (`/admin`): projects, recruiter links, guestbook approval, visit log.
@@ -42,7 +42,7 @@ Walk into a sunlit 3D bedroom, click the old computer, and the camera pushes in 
 
 **TODO: project links.** Each project in `data/site.json` has `"url"` (a page to open inside the browser window) and `"links": { "github": "", "demo": "" }`. Fill in real URLs and the buttons appear; empty ones stay hidden.
 
-To turn the music window on, put a playlist link in `settings.spotifyPlaylist` in `data/site.json` (or in the admin page).
+Music: `settings.spotifyPlaylist` in `data/site.json` (or the admin page) takes any Spotify playlist or album link. It is set to the album *AUJLA SZN 1* for now.
 
 ## Run it locally
 

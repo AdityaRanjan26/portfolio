@@ -453,10 +453,10 @@ export function createShell(stage, wm) {
       parent.appendChild(b);
       return b;
     };
-    item(left, 'projects', 'My Projects', 'Campaigns, shoots and brands', true);
+    item(left, 'projects', 'My Projects', 'AI/ML builds and research', true);
     item(left, 'resume', 'My Resume', 'Experience, skills, education', true);
     item(left, 'contact', 'Contact Me', 'Send me a message', true);
-    item(left, 'music', 'My Music', 'What I play while I edit', true);
+    item(left, 'music', 'My Music', 'Something to listen to', true);
     item(right, 'about', 'About Me');
     const g = item(right, 'games', 'Games');
     g.classList.add('has-sub');

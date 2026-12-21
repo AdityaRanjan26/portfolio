@@ -119,13 +119,28 @@ export function slugify(s, max = 48) {
   return out.replace(/-+$/g, '');
 }
 
-/** Spotify playlist id from an id, open.spotify.com URL, spotify: URI or embed code. Null if none. */
-export function spotifyPlaylistId(input) {
+/**
+ * A Spotify playlist or album from an id, open.spotify.com URL, spotify: URI or embed code.
+ * Returns { kind: 'playlist' | 'album', id } or null. A bare 22-character id is read as a playlist.
+ */
+export function spotifySource(input) {
   const s = extractIframeSrc(input);
   if (!s) return null;
-  if (/^[A-Za-z0-9]{22}$/.test(s)) return s;
-  const uri = s.match(/^spotify:(?:user:[^:]+:)?playlist:([A-Za-z0-9]{22})$/);
-  if (uri) return uri[1];
-  const m = s.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(?:embed\/)?(?:user\/[^/]+\/)?playlist\/([A-Za-z0-9]{22})/);
-  return m ? m[1] : null;
+  if (/^[A-Za-z0-9]{22}$/.test(s)) return { kind: 'playlist', id: s };
+  const uri = s.match(/^spotify:(?:user:[^:]+:)?(playlist|album):([A-Za-z0-9]{22})$/);
+  if (uri) return { kind: uri[1], id: uri[2] };
+  const m = s.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(?:embed\/)?(?:user\/[^/]+\/)?(playlist|album)\/([A-Za-z0-9]{22})/);
+  return m ? { kind: m[1], id: m[2] } : null;
+}
+
+/** The canonical open.spotify.com link for a playlist or album, or '' if the input is not one. */
+export function spotifyLink(input) {
+  const src = spotifySource(input);
+  return src ? `https://open.spotify.com/${src.kind}/${src.id}` : '';
+}
+
+/** Spotify playlist id only (kept for older callers). Null for albums and anything else. */
+export function spotifyPlaylistId(input) {
+  const src = spotifySource(input);
+  return src && src.kind === 'playlist' ? src.id : null;
 }

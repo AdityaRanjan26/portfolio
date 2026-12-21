@@ -1,5 +1,5 @@
 // Validate + sanitise the site document before it is stored.
-import { normalizeUrl, toEmbedUrl, detectType, slugify, spotifyPlaylistId } from '../../admin/embed.js';
+import { normalizeUrl, toEmbedUrl, detectType, slugify, spotifyLink } from '../../admin/embed.js';
 
 export const LIMITS = {
   displayName: 80, nickname: 40, role: 200, location: 120, about: 4000,
@@ -54,9 +54,9 @@ export function validateSite(input) {
   const sp = clean(sIn.spotifyPlaylist);
   if (!sp) settings.spotifyPlaylist = '';
   else {
-    const id = spotifyPlaylistId(sp);
-    if (!id) errors.push('settings.spotifyPlaylist must be a Spotify playlist link, URI or embed code');
-    settings.spotifyPlaylist = id ? `https://open.spotify.com/playlist/${id}` : '';
+    const link = spotifyLink(sp);
+    if (!link) errors.push('settings.spotifyPlaylist must be a Spotify playlist or album link, URI or embed code');
+    settings.spotifyPlaylist = link;
   }
 
   // Guestbook: show new entries without approval (optional, off by default).
