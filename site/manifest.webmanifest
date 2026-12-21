@@ -1,0 +1,15 @@
+{
+  "name": "Aditya Ranjan | AI/ML Engineer",
+  "short_name": "Aditya XP",
+  "description": "Aditya Ranjan's portfolio: a 3D room and a retro desktop with the résumé, projects and contact details.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#245edc",
+  "theme_color": "#245edc",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
