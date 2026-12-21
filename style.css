@@ -312,7 +312,7 @@ html.kz-dragging, html.kz-dragging * { user-select: none !important; -webkit-use
 .sm-off span { display: grid; }
 .sm-off canvas { width: 22px; height: auto; display: block; filter: drop-shadow(0 1px 0 rgba(0,0,40,.5)); }
 .sm-off:hover, .sm-off:focus-visible { border-color: rgba(255,255,255,.4); background: rgba(255,255,255,.14); }
-.kz-mobile .kz-start { width: 100vw; border-radius: 0; }
+@media (max-width: 767px) { .kz-mobile .kz-start { width: 100vw; border-radius: 0; } }   /* phones: full width; tablets keep the panel */
 
 /* context menus + flyouts */
 .kz-ctx { position: fixed; z-index: 40; min-width: 172px; padding: 2px; background: #fff; border: 1px solid #aca899; box-shadow: 2px 2px 3px rgba(0,0,0,.32); font: 11px var(--ui-font); animation: kz-fade .1s ease-out; }
