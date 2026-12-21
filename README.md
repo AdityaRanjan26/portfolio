@@ -5,7 +5,7 @@ The portfolio of **Aditya Ranjan**, AI/ML Engineer & Builder. *I build AI system
 Walk into a sunlit 3D bedroom, click the old computer, and the camera pushes in to the monitor where a voxel, XP-style desktop is running. The résumé, projects, contact form, guestbook and a handful of original games all live in windows on that desktop.
 
 - **Room:** `/` and `/room` (the 3D bedroom, then the desktop on the CRT). A plain visit to `/` goes to `/room`; `/?desktop` opens the desktop on its own.
-- **Desktop only:** `/`
+- **Desktop only:** `/?desktop`
 - **Plain version** (no WebGL, no JavaScript, screen readers): `/static`
 
 > **Credit.** Design and 3D desktop concept inspired by [Kayzee XP](https://github.com/lefotugrapher/kayzee-xp) by Kshitiz Mittal, used with the author's permission. The code, structure and visual design come from that project; all personal content (text, résumé, projects, photos, artwork, music) has been replaced. See [CREDITS.md](CREDITS.md).
