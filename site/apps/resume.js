@@ -234,19 +234,23 @@ export default {
     });
 
     // ---- actions
+    // check once, when the window opens, that the PDF is really there: a missing PDF gets a friendly note, not a 404 tab.
+    // save() itself stays synchronous so the browser still counts the download as part of the click.
+    let pdfMissing = false;
+    const pdfUrl = () => settings.resumePdfUrl || PDF_URL;
+    const checkPdf = () => fetch(pdfUrl(), { method: 'HEAD' }).then((r) => {
+      const type = r.headers.get('content-type') || '';
+      pdfMissing = !r.ok || !!(type && !type.includes('pdf') && !type.includes('octet-stream'));
+    }).catch(() => {});      // offline or cross-origin: just try the link
     function save() {
-      const url = settings.resumePdfUrl || PDF_URL;
-      // check the file is really there first: a missing PDF gets a friendly note, not a 404 tab
-      fetch(url, { method: 'HEAD' }).then((r) => {
-        const type = r.headers.get('content-type') || '';
-        if (!r.ok || (type && !type.includes('pdf') && !type.includes('octet-stream'))) throw new Error('missing');
-        const a = h('a', { href: url, download: PDF_NAME, target: '_blank', rel: 'noopener', style: { display: 'none' } });
-        document.body.append(a); a.click(); a.remove();
-        status.set(0, 'Downloading ' + PDF_NAME);
-      }).catch(() => {
+      if (pdfMissing) {
         status.set(0, 'The PDF is not available yet');
         msgbox(root, { title: 'My Resume', icon: 'info32', text: 'The PDF copy of this résumé is not uploaded yet.\n\nYou can still read it here, or print it with File > Print.' });
-      });
+        return;
+      }
+      const a = h('a', { href: pdfUrl(), download: PDF_NAME, target: '_blank', rel: 'noopener', style: { display: 'none' } });
+      document.body.append(a); a.click(); a.remove();
+      status.set(0, 'Downloading ' + PDF_NAME);
     }
     function print() {
       if (!pages.length) return;
@@ -283,6 +287,7 @@ export default {
     ctx.site.then((site) => {
       if (!alive) return;
       settings = (site && site.settings) || {};
+      checkPdf();
       render();
     }).catch(() => {});
 
