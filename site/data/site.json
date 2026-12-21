@@ -1,0 +1,105 @@
+{
+ "settings": {
+  "displayName": "Aditya Ranjan",
+  "nickname": "",
+  "role": "AI/ML Engineer & Builder · RAG and LLM systems · Applied ML",
+  "location": "Bhubaneswar, Odisha, India",
+  "about": "I build AI systems that ship. Third-year B.Tech CSE (AI/ML) student at SOA University (ITER), Bhubaneswar, with a CGPA of 9.24/10. Built an air-gapped RAG/LLM system during an ML internship at Central Coalfields Limited, and works across the stack on hackathon teams: models, scoring logic and the frontend people actually use. From Ranchi. Open to AI/ML internships in ML, NLP, LLM pipelines and applied AI.",
+  "contactEmail": "adityaranjan4626@gmail.com",
+  "linkedin": "https://www.linkedin.com/in/aditya-ranjan-b541ba380",
+  "github": "https://github.com/AdityaRanjan26",
+  "resumePdfUrl": "",
+  "spotifyPlaylist": "",
+  "featured": ""
+ },
+ "projects": [
+  {
+   "id": "temporal-risk-radar",
+   "title": "Temporal Risk Radar",
+   "category": "Hackathons",
+   "year": "2026",
+   "tagline": "We catch the whisper before it's a fire.",
+   "description": "Team T19, Wells Fargo Code\"IT\"On Hackathon 2026 (5 to 6 Dec 2026). Detects risk signals that develop over time (temporal emergence) with a hybrid system: a knowledge graph, deterministic temporal scoring and an LLM explainer. Top 20 and the interview round.\nMy part: the frontend, plus contributions to the logic design and the ML side.",
+   "stack": [
+    "Knowledge graph",
+    "Temporal scoring",
+    "LLM explainer",
+    "Frontend"
+   ],
+   "url": "",
+   "links": {
+    "github": "",
+    "demo": ""
+   },
+   "type": "page",
+   "cover": "",
+   "visible": true
+  },
+  {
+   "id": "avaran",
+   "title": "Avaran",
+   "category": "Hackathons",
+   "year": "2026",
+   "tagline": "A fraud-risk engine that detects coercion before a money transfer.",
+   "description": "Scores each payment low, medium or high risk. Low goes through a UPI app picker; medium warns but allows; high warns and sends an approval request to a trusted contact. Learns a user's payment pattern over time, and a passbook PDF upload trains the model instantly so it works from day one. Top 10 of 450+ teams at SOA IDEATHON 2026, runner-up prize of INR 5,000.\nMy part: the frontend, plus the ML (initial stage and model training).",
+   "stack": [
+    "Python",
+    "Machine learning",
+    "Risk scoring",
+    "Frontend"
+   ],
+   "url": "",
+   "links": {
+    "github": "",
+    "demo": ""
+   },
+   "type": "page",
+   "cover": "",
+   "visible": true
+  },
+  {
+   "id": "lnn-stock-prediction",
+   "title": "LNN Stock Prediction",
+   "category": "Research",
+   "year": "2026",
+   "tagline": "Solo research on Liquid Neural Networks for market direction.",
+   "description": "A Liquid Neural Network in PyTorch: LTC cells with NCP wiring, a CNN feature extractor and multi-head attention. 47 features chosen by mutual information, 45 Indonesian (IDX) stocks, 7 years of data and a 3-seed ensemble. 58.77% directional accuracy, outperforming LSTM and Transformer baselines (p < 0.05).",
+   "stack": [
+    "PyTorch",
+    "LTC / NCP",
+    "CNN",
+    "Multi-head attention"
+   ],
+   "url": "",
+   "links": {
+    "github": "",
+    "demo": ""
+   },
+   "type": "page",
+   "cover": "",
+   "visible": true
+  },
+  {
+   "id": "juvo",
+   "title": "Juvo",
+   "category": "Hackathons",
+   "year": "2025",
+   "tagline": "An AI mental wellness platform.",
+   "description": "Team project. Multimodal (text and voice) insights, with n8n webhook crisis alerts. Top 50 at HackEnigma@ITER (Sep 2025).",
+   "stack": [
+    "Next.js",
+    "Firebase",
+    "Genkit",
+    "n8n"
+   ],
+   "url": "",
+   "links": {
+    "github": "",
+    "demo": ""
+   },
+   "type": "page",
+   "cover": "",
+   "visible": true
+  }
+ ]
+}
