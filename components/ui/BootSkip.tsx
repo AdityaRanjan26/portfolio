@@ -11,7 +11,7 @@ export function BootSkip() {
       delete root.dataset.boot;
       off();
     };
-    const t = setTimeout(skip, 1600);
+    const t = setTimeout(skip, 1300);
     const opts = { once: true, passive: true } as const;
     window.addEventListener("keydown", skip, opts);
     window.addEventListener("pointerdown", skip, opts);

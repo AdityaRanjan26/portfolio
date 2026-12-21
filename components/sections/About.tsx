@@ -129,7 +129,7 @@ export function About() {
         </figure>
 
         {/* Card */}
-        <div className="panel overflow-hidden rounded-lg" data-reveal style={{ "--rd": "120ms" } as React.CSSProperties}>
+        <div className="panel overflow-hidden rounded-lg" data-reveal>
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3.5 font-mono text-xs">
             <p className="flex items-center gap-2">
               <span className="text-muted">model /</span>

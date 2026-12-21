@@ -97,9 +97,9 @@ export function Nav() {
             type="button"
             onClick={() => emit.palette(true)}
             className="flex h-9 items-center gap-2 rounded-md border border-line px-2.5 font-mono text-xs text-muted transition-colors hover:border-line-strong hover:text-text"
-            aria-label="Open command palette"
             aria-keyshortcuts="Control+K Meta+K"
           >
+            <span className="sr-only">Command palette</span>
             <Command className="h-3.5 w-3.5" aria-hidden />
             <span className="hidden sm:inline">K</span>
             <span className="sm:hidden">Menu</span>

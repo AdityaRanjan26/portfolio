@@ -21,13 +21,13 @@ export function BootSequence() {
     >
       <div className="font-mono text-xs leading-6 text-muted md:text-sm">
         {lines.map(([k, v], i) => (
-          <p key={k + i} className="boot-line" style={{ animationDelay: `${80 + i * 150}ms` }}>
+          <p key={k + i} className="boot-line" style={{ animationDelay: `${60 + i * 130}ms` }}>
             <span className="text-cyan">&gt; {k}</span> {v}
             {i === lines.length - 1 ? <span className="ml-2 inline-block h-2 w-2 rounded-full bg-signal" /> : null}
           </p>
         ))}
         <div className="mt-4 h-px w-64 overflow-hidden bg-line">
-          <div className="h-full w-full origin-left bg-[image:var(--grad)] motion-safe:animate-[boot-bar_1s_var(--ease-out-expo)_both]" />
+          <div className="h-full w-full origin-left bg-[image:var(--grad)] motion-safe:animate-[boot-bar_.8s_var(--ease-out-expo)_both]" />
         </div>
       </div>
       <BootSkip />

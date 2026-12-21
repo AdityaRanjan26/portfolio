@@ -33,7 +33,6 @@ export function Credentials() {
               key={a.title}
               className={span}
               data-reveal
-              style={{ "--rd": `${(i % 3) * 70}ms` } as React.CSSProperties}
             >
               <HoloCard className={`h-full ${wide ? "sm:min-h-[13rem]" : "sm:min-h-[11rem]"}`}>
                 <div className="flex items-start justify-between gap-4">

@@ -7,10 +7,23 @@ type ST = typeof import("gsap/ScrollTrigger").ScrollTrigger;
 
 let loader: Promise<{ gsap: G; ScrollTrigger: ST }> | null = null;
 
+/** Resolve once the page has loaded and the main thread is idle, so motion never competes with first paint. */
+const idle = () =>
+  new Promise<void>((resolve) => {
+    const go = () =>
+      typeof window.requestIdleCallback === "function"
+        ? window.requestIdleCallback(() => resolve(), { timeout: 2000 })
+        : setTimeout(resolve, 600);
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
+  });
+
 /** Lazy-load GSAP + ScrollTrigger once, shared by every island. */
 export function loadGsap() {
   if (!loader)
-    loader = Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(
+    loader = idle()
+      .then(() => Promise.all([import("gsap"), import("gsap/ScrollTrigger")]))
+      .then(
       ([{ gsap }, { ScrollTrigger }]) => {
         gsap.registerPlugin(ScrollTrigger);
         return { gsap, ScrollTrigger };

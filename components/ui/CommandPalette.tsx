@@ -201,7 +201,7 @@ export function CommandPalette({ hasResume }: { hasResume: boolean }) {
     >
       {open ? (
         <div className="panel hud mt-[12vh] flex max-h-[70vh] w-[min(40rem,calc(100vw-2rem))] flex-col rounded-xl bg-panel-solid/95 shadow-2xl motion-safe:animate-[toast-in_.35s_var(--ease-out-expo)]">
-          <div className="flex items-center gap-3 border-b border-line px-4">
+          <div className="flex items-center gap-3 border-b border-line px-4 focus-within:border-cyan/50">
             <Search className="h-4 w-4 shrink-0 text-muted" aria-hidden />
             <input
               ref={inputRef}
@@ -218,7 +218,7 @@ export function CommandPalette({ hasResume }: { hasResume: boolean }) {
               aria-autocomplete="list"
               aria-label="Type a command, or ask about Aditya"
               placeholder="Type a command, or ask: what's his CGPA?"
-              className="h-14 w-full bg-transparent text-[0.95rem] outline-none placeholder:text-muted/80"
+              className="h-14 w-full bg-transparent text-[0.95rem] outline-none placeholder:text-muted/80 focus-visible:outline-none"
               spellCheck={false}
               autoComplete="off"
             />

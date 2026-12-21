@@ -14,7 +14,7 @@ export function SectionHeader({ num, label, title, kicker, id }: Props) {
         <span aria-hidden className="h-px w-8 bg-line-strong" />
         <span>{label}</span>
       </p>
-      <div data-reveal style={{ "--rd": "80ms" } as React.CSSProperties}>
+      <div data-reveal>
         <h2
           id={id}
           className="font-display text-[clamp(1.75rem,4.2vw,3.25rem)] leading-[1.05] font-medium tracking-[-0.02em] text-balance outline-none"

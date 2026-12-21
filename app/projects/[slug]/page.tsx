@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -40,7 +41,25 @@ function Block({ num, label, children }: { num: string; label: string; children:
   );
 }
 
-export default async function CaseStudy({ params }: PageProps<"/projects/[slug]">) {
+export default function CaseStudyPage({ params }: PageProps<"/projects/[slug]">) {
+  return (
+    <Suspense fallback={<CaseSkeleton />}>
+      <CaseStudy params={params} />
+    </Suspense>
+  );
+}
+
+function CaseSkeleton() {
+  return (
+    <div className="container-x pt-28 md:pt-36" aria-busy="true">
+      <p className="hud-label">loading case study…</p>
+      <div className="mt-10 h-24 w-2/3 animate-pulse rounded-lg bg-line/60" />
+      <div className="mt-6 h-6 w-1/2 animate-pulse rounded bg-line/60" />
+    </div>
+  );
+}
+
+async function CaseStudy({ params }: { params: PageProps<"/projects/[slug]">["params"] }) {
   const { slug } = await params;
   const p = getProject(slug);
   if (!p || !p.caseStudy) notFound();

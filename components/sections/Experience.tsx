@@ -41,7 +41,6 @@ export function Experience() {
                 data-tl-item
                 className="group relative grid gap-3 pl-10 md:grid-cols-[11rem_1fr] md:gap-10 md:pl-16"
                 data-reveal
-                style={{ "--rd": `${i * 60}ms` } as React.CSSProperties}
               >
                 {/* node on the line */}
                 <span

@@ -16,7 +16,7 @@ export function DecodeText({ text, className, delay = 0 }: { text: string; class
     const root = ref.current;
     if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const chars = Array.from(root.querySelectorAll<HTMLSpanElement>(".dc"));
-    const bootDelay = document.documentElement.dataset.boot === "1" ? 1000 : 0;
+    const bootDelay = document.documentElement.dataset.boot === "1" ? 900 : 0;
     const total = 900;
     let raf = 0;
     let start = 0;

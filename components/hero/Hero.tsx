@@ -94,6 +94,7 @@ export function Hero() {
               </Magnetic>
               <PaletteButton className="flex h-12 items-center gap-2 rounded-md px-3 font-mono text-xs text-muted transition-colors hover:text-text">
                 <Command className="h-3.5 w-3.5" aria-hidden /> K / Ctrl K to explore
+                <span className="sr-only"> (opens the command palette)</span>
               </PaletteButton>
             </div>
           </div>

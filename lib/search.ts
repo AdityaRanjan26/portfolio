@@ -134,6 +134,7 @@ export function search(query: string, limit = 6) {
     })
     .filter((r) => r.score > 0)
     .sort((a, b) => b.score - a.score)
+    .filter((r, _i, all) => r.score >= all[0].score * 0.35)
     .slice(0, limit)
     .map((r) => r.d);
 }

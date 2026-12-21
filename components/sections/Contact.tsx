@@ -93,7 +93,7 @@ export function Contact({ hasResume }: { hasResume: boolean }) {
           </ul>
         </div>
 
-        <div data-reveal style={{ "--rd": "120ms" } as React.CSSProperties}>
+        <div data-reveal>
           <MailForm />
         </div>
       </div>
