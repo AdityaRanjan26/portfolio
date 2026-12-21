@@ -100,7 +100,7 @@ export function createRadio({ say }) {
     tune(0.9);                                    // static straight away, so the click answers at once
     load().then((list) => {
       if (!on) return;
-      if (!list.length) { say('No signal on the radio. The playlist is on the computer.'); stop(); return; }
+      if (!list.length) { say('No signal on the radio right now.'); stop(); return; }
       next();
     });
     return true;

@@ -84,6 +84,8 @@ export default async function handler(req, res) {
   if (!raw) {
     try { raw = (await getSite()).settings?.spotifyPlaylist || ''; } catch { raw = ''; }
   }
+  // no playlist set yet (settings.spotifyPlaylist is empty): an empty station, not an error
+  if (!raw.trim()) return send(res, 200, { configured: false, tracks: [] });
   const id = spotifyPlaylistId(raw);
   if (!id) return send(res, 400, { error: 'bad_playlist', message: 'Give a Spotify playlist id, link, URI or embed code.' });
 
