@@ -85,6 +85,12 @@
   #fast:hover { opacity: 1; background: #fff; }
   body.zoomed #fast { left: auto; right: 18px; bottom: auto; top: 16px; }
   body.zoomed.small #fast { top: 52px; }
+  /* narrow phones: the two buttons would overlap side by side, so the résumé button sits above, the hint above both */
+  @media (max-width: 400px) {
+    #fast { left: 12px; bottom: 58px; }
+    #skip { right: 12px; bottom: 16px; }
+    #hint { bottom: 108px; font-size: 13px; }
+  }
   .veil { position: fixed; inset: 0; z-index: 9; display: none; align-items: center; justify-content: center; background: rgba(12,7,4,.72); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); padding: 16px; box-sizing: border-box; }
   .veil.on { display: flex; }
   .x { position: absolute; top: 10px; right: 12px; all: unset; cursor: pointer; position: absolute; top: 8px; right: 10px; font-size: 18px; padding: 6px 10px; color: inherit; opacity: .7; }

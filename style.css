@@ -85,6 +85,11 @@ body { font-family: var(--ui-font); -webkit-font-smoothing: antialiased; }
 .chk .box { width: 13px; height: 13px; border: 1px solid #1c5180; background: linear-gradient(135deg, #dcdcd7, #fff); position: relative; }
 .chk .box::after { content: ""; position: absolute; left: 3px; top: 0px; width: 4px; height: 7px; border: solid #21a121; border-width: 0 2px 2px 0; transform: rotate(40deg); }
 .btns { display: flex; gap: 8px; }
+/* narrow phones (iPhone SE, 320 px): the welcome's checkbox goes on its own line above the buttons */
+@media (max-width: 400px) {
+  .app-welcome .row { flex-wrap: wrap; gap: 12px; }
+  .app-welcome .btns { flex: 1 1 100%; justify-content: flex-end; }
+}
 .xpbtn {
   font: 12px var(--ui-font); color: #000; min-width: 112px; height: 25px; padding: 0 14px;
   border: 1px solid #003c74; border-radius: 3px;
