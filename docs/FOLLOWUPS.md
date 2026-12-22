@@ -4,10 +4,10 @@ Things only Aditya can provide, and things that need Blender. Nothing here block
 
 ## Content (only Aditya can provide)
 
-- [ ] **Résumé PDF.** Replace `assets/Aditya-Ranjan-Resume.pdf`. The current file is a stand-in printed from the on-screen résumé (no phone number). Keep the same file name, or set `resumePdfUrl` in the admin page.
-  - The PDF that came with the brief (`Aditya_Ranjan_Resume_Founders_Office.pdf`) was **not** used as the download. It names the internal CCL project and the regulations it covers, and includes the "reduced development cycle by 70%" line. The brief asks for the CCL description to stay generic and for that claim to be dropped. Check the PDF before publishing it. The phone number is fine in the PDF (the brief allows it there).
+- [ ] **Résumé PDF.** Replace `assets/Aditya-Ranjan-Resume.pdf`. The current file is a stand-in printed from the on-screen résumé (`dev/cv-print.html`), now with the phone number and the CCL location. Keep the same file name, or set `resumePdfUrl` in the admin page.
+  - The PDF that came with the brief (`Aditya_Ranjan_Resume_Founders_Office.pdf`) was **not** used as the download. It names the internal CCL project and the regulations it covers, and includes the "reduced development cycle by 70%" line. The brief asks for the CCL description to stay generic and for that claim to be dropped. Check the PDF before publishing it. Aditya Ranjan later asked for the phone number on the site too: it is the `phone` setting (admin page), shown in the résumé header, the Contact window and the plain page.
 - [ ] **Project links.** For each project in `data/site.json`, fill `links.github` and `links.demo`. `url` can point to a page that should open inside the Explorer window. Empty values stay hidden.
-- [ ] **CCL internship location.** Left blank in `lib/resume-data.js` (marked TODO) because it was not given.
+- [x] **CCL internship location.** Ranchi, Jharkhand (`lib/resume-data.js`).
 - [ ] **Music** (later). Set to the album *AUJLA SZN 1* for now; swap in any Spotify playlist or album link in `settings.spotifyPlaylist` in `data/site.json` (or the admin page).
 - [x] **Photo on the room poster.** The poster above the desk shows `blender/photo/aditya-ranjan.jpg` (drawn by `blender/make_art.py`, painted into the renders and films by `blender/repaint_renders.py`; link previews rebuilt by `blender/make_og.py`). The About Me window and the login tile keep their voxel portraits, which match the desktop style.
 - [x] **Production domain.** `https://portfolio-sooty-chi-78.vercel.app` (the résumé link) is in the Open Graph tags, canonical links, `sitemap.xml` and `robots.txt`.

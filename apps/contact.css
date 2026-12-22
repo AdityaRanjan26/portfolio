@@ -8,6 +8,9 @@
   display: inline-flex; align-items: center; height: 17px; padding: 0 7px; border-radius: 2px;
   font: 12px Tahoma, Verdana, sans-serif; color: #000; background: linear-gradient(180deg, #f2f6ff, #dde7fb); border: 1px solid #b8c9ee;
 }
+.app-contact .ct-phone { text-decoration: none; }
+.app-contact .ct-phone:hover { text-decoration: underline; }
+.app-contact .ct-row[hidden] { display: none; }
 .app-contact .ct-body { flex: 1; min-height: 60px; display: flex; margin-left: 4px; }
 .app-contact .ct-msg { flex: 1; width: 100%; min-height: 0; resize: none; font: 12px/1.5 Tahoma, Verdana, sans-serif; padding: 6px 8px; }
 .app-contact .ct-hp { position: absolute !important; left: -10000px !important; top: auto; width: 1px; height: 1px; opacity: 0; pointer-events: none; }

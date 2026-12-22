@@ -27,6 +27,10 @@ export default {
     // honeypot: humans never see or fill this
     const honey = h('input', { class: 'ct-hp', type: 'text', name: 'website', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true', value: '' });
 
+    // phone: shown under To once the site settings say there is one
+    const phoneLink = h('a', { class: 'ct-chip ct-phone', href: '#' });
+    const phoneRow = field('ct-tel', 'Phone:', h('div', { class: 'ct-to xp-input', id: 'ct-tel', role: 'textbox', 'aria-readonly': 'true', 'aria-label': 'Phone' }, phoneLink));
+    phoneRow.hidden = true;
     const fields = [from, subject, message];
     fields.forEach((f) => bag.on(f, 'focus', () => { lastField = f; }));
 
@@ -70,6 +74,7 @@ export default {
 
     const form = h('form', { class: 'ct-form', novalidate: true, autocomplete: 'on' },
       field('ct-to', 'To:', to),
+      phoneRow,
       field('ct-from', 'From:', from),
       field('ct-subject', 'Subject:', subject),
       h('div', { class: 'ct-body' }, message),
@@ -194,6 +199,7 @@ export default {
       const name = settings.displayName || 'Aditya Ranjan';
       to.firstChild.textContent = name;
       tools.btns.linkedin.hidden = !settings.linkedin;
+      if (settings.phone) { phoneLink.textContent = settings.phone; phoneLink.href = 'tel:' + settings.phone.replace(/[^\d+]/g, ''); phoneRow.hidden = false; }
     }).catch(() => {});
 
     if (ctx.args && ctx.args.subject) subject.value = String(ctx.args.subject).slice(0, 150);

@@ -3,7 +3,7 @@ import { normalizeUrl, toEmbedUrl, detectType, slugify, spotifyLink } from '../.
 
 export const LIMITS = {
   displayName: 80, nickname: 40, role: 200, location: 120, about: 4000,
-  contactEmail: 254, url: 2048,
+  contactEmail: 254, phone: 30, url: 2048,
   title: 140, category: 60, year: 12, description: 1200, id: 60,
   projects: 200,
 };
@@ -42,7 +42,11 @@ export function validateSite(input) {
   if (email && (email.length > LIMITS.contactEmail || !EMAIL_RE.test(email))) errors.push('settings.contactEmail is not a valid email address');
   settings.contactEmail = email;
 
-  for (const k of ['linkedin', 'resumePdfUrl']) {
+  const phone = clean(sIn.phone);
+  if (phone && (phone.length > LIMITS.phone || !/^\+?[\d\s().-]{6,}$/.test(phone))) errors.push('settings.phone is not a valid phone number');
+  settings.phone = phone;
+
+  for (const k of ['linkedin', 'github', 'resumePdfUrl']) {
     const raw = clean(sIn[k]);
     if (!raw) { settings[k] = ''; continue; }
     const u = normalizeUrl(raw);

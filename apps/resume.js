@@ -12,6 +12,7 @@ const PDF_NAME = 'Aditya-Ranjan-Resume.pdf';
 const ICON = {
   pin: '<svg viewBox="0 0 12 12" width="10" height="10"><path d="M6 11.4S1.8 7.2 1.8 4.6a4.2 4.2 0 0 1 8.4 0C10.2 7.2 6 11.4 6 11.4z" fill="#2457c9"/><circle cx="6" cy="4.6" r="1.5" fill="#fff"/></svg>',
   mail: '<svg viewBox="0 0 12 12" width="10" height="10"><rect x=".8" y="2.2" width="10.4" height="7.6" rx="1" fill="#2457c9"/><path d="M1.4 3l4.6 3.6L10.6 3" fill="none" stroke="#fff" stroke-width="1"/></svg>',
+  phone: '<svg viewBox="0 0 12 12" width="10" height="10"><rect x="2.6" y=".6" width="6.8" height="10.8" rx="1.4" fill="#2457c9"/><rect x="3.8" y="2" width="4.4" height="6.6" fill="#fff"/><circle cx="6" cy="9.9" r=".6" fill="#fff"/></svg>',
   web: '<svg viewBox="0 0 12 12" width="10" height="10"><rect x=".6" y=".6" width="10.8" height="10.8" rx="2" fill="#2457c9"/><path d="M3.2 5v3.6M3.2 3.4v.1M5.2 8.6V5m0 1.6c0-1 .7-1.6 1.6-1.6s1.4.6 1.4 1.6v2" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>',
 };
 
@@ -39,6 +40,7 @@ function prettyUrl(u) { return String(u || '').replace(/^https?:\/\/(www\.)?/, '
 export function buildPages(host, settings, opts = {}) {
   host.textContent = '';
   const email = settings.contactEmail || '';
+  const phone = settings.phone || '';
   const linkedin = settings.linkedin || '';
   const github = settings.github || '';
   const name = settings.displayName || resume.name;
@@ -67,6 +69,7 @@ export function buildPages(host, settings, opts = {}) {
         h('div', { class: 'rs-contacts' },
           h('span', { class: 'rs-contact' }, h('span', { html: ICON.pin }), h('span', { text: settings.location || resume.location })),
           email ? h('span', { class: 'rs-contact' }, h('span', { html: ICON.mail }), h('a', { href: 'mailto:' + email, text: email })) : null,
+          phone ? h('span', { class: 'rs-contact' }, h('span', { html: ICON.phone }), h('a', { href: 'tel:' + phone.replace(/[^\d+]/g, ''), text: phone })) : null,
           linkedin ? h('span', { class: 'rs-contact' }, h('span', { html: ICON.web }), h('a', { href: linkedin, target: '_blank', rel: 'noopener', text: prettyUrl(linkedin) })) : null,
           github ? h('span', { class: 'rs-contact' }, h('span', { html: ICON.web }), h('a', { href: github, target: '_blank', rel: 'noopener', text: prettyUrl(github) })) : null))
       : h('header', { class: 'rs-header rs-header-cont' },

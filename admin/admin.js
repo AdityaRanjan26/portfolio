@@ -189,7 +189,7 @@ function normalizeLocal(d) {
   return {
     settings: {
       displayName: s.displayName || '', nickname: s.nickname || '', role: s.role || '', location: s.location || '',
-      about: s.about || '', contactEmail: s.contactEmail || '', linkedin: s.linkedin || '',
+      about: s.about || '', contactEmail: s.contactEmail || '', phone: s.phone || '', linkedin: s.linkedin || '', github: s.github || '',
       resumePdfUrl: s.resumePdfUrl || '', spotifyPlaylist: s.spotifyPlaylist || '',
       guestbookAuto: s.guestbookAuto === true,
       featured: s.featured || '',
@@ -225,7 +225,7 @@ for (const t of TABS) $(`#tab-${t}`).addEventListener('click', () => selectTab(t
 for (const t of ['settings', 'links', 'guestbook', 'visits']) $(`#sp-${t}`).addEventListener('click', () => selectTab(t));
 
 // ------------------------------------------------------------------ settings form
-const SETTINGS_KEYS = ['displayName', 'nickname', 'role', 'location', 'about', 'contactEmail', 'linkedin', 'resumePdfUrl', 'spotifyPlaylist'];
+const SETTINGS_KEYS = ['displayName', 'nickname', 'role', 'location', 'about', 'contactEmail', 'phone', 'linkedin', 'resumePdfUrl', 'spotifyPlaylist'];
 function fillSettings() {
   const f = $('#settings-form');
   for (const k of SETTINGS_KEYS) f.elements[k].value = site.settings[k] || '';
