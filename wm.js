@@ -529,6 +529,46 @@ export function createWM(stage) {
     if (active) { active.setActive(false); active = null; emit('focus', null); }
   });
 
+  // ...and outside the windows' own content (desktop, icons, taskbar, title bars) a double-click never selects text at all
+  addEventListener('mousedown', (e) => {
+    if (e.detail > 1 && !(e.target.closest && e.target.closest('.kz-client, input, textarea, [contenteditable]'))) e.preventDefault();
+  }, true);
+
+  // Mouse wheel inside windows. The windows are laid out by a 3D (CSS3D) transform, and over those layers the browser
+  // does not always find the scrollable box under the pointer, so a wheel turn can do nothing at all. The page does the
+  // scrolling itself instead: the nearest box under the pointer that can still move that way, eased so it feels native.
+  const wheelAnim = new Map();
+  function easeScroll(el, dx, dy) {
+    let a = wheelAnim.get(el);
+    if (!a) { a = { x: el.scrollLeft, y: el.scrollTop, raf: 0 }; wheelAnim.set(el, a); }
+    a.x = Math.max(0, Math.min(el.scrollWidth - el.clientWidth, a.x + dx));
+    a.y = Math.max(0, Math.min(el.scrollHeight - el.clientHeight, a.y + dy));
+    if (a.raf) return;
+    let last = performance.now();
+    const step = (now) => {
+      const k = 1 - Math.pow(1 - 0.32, (now - last) / 16.7); last = now;
+      const nx = el.scrollLeft + (a.x - el.scrollLeft) * k, ny = el.scrollTop + (a.y - el.scrollTop) * k;
+      const done = Math.abs(a.x - nx) < 0.6 && Math.abs(a.y - ny) < 0.6;
+      el.scrollLeft = done ? a.x : nx; el.scrollTop = done ? a.y : ny;
+      if (done || !el.isConnected) { wheelAnim.delete(el); return; }
+      a.raf = requestAnimationFrame(step);
+    };
+    a.raf = requestAnimationFrame(step);
+  }
+  addEventListener('wheel', (e) => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || !e.target.closest || !e.target.closest('.kz-win')) return;
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
+    let dx = e.deltaX * unit, dy = e.deltaY * unit;
+    if (e.shiftKey && !dx) { dx = dy; dy = 0; }
+    for (let n = e.target; n && n.nodeType === 1 && !n.classList.contains('kz-win'); n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      const a = wheelAnim.get(n), top = a ? a.y : n.scrollTop, left = a ? a.x : n.scrollLeft;
+      const canY = dy !== 0 && /auto|scroll/.test(cs.overflowY) && (dy < 0 ? top > 0.5 : top < n.scrollHeight - n.clientHeight - 0.5);
+      const canX = dx !== 0 && /auto|scroll/.test(cs.overflowX) && (dx < 0 ? left > 0.5 : left < n.scrollWidth - n.clientWidth - 0.5);
+      if (canY || canX) { e.preventDefault(); easeScroll(n, canX ? dx : 0, canY ? dy : 0); return; }
+    }
+  }, { passive: false });
+
   stage.onFrame((now) => { for (const w of wins.slice()) w.tick(now); });
 
   // ------------------------------------------------------------------ public API
@@ -582,9 +622,20 @@ export function createWM(stage) {
     }
     try { return settle(create(def, args, opts)); } catch (e) { endBusy(0); throw e; }
   }
+  // A double-click on a desktop icon makes the browser select the nearest text on its second click, and the window that
+  // opens is often right there: a new window always starts with nothing selected.
+  function clearSelection() {
+    try {
+      const a = document.activeElement, sel = getSelection();
+      if (sel && !sel.isCollapsed && !(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable))) sel.removeAllRanges();
+    } catch (_) {}
+  }
   function create(def, args, opts) {
     if (!opts.silent) stage.sound.play('open');
-    return new Win(def, args, opts);
+    clearSelection();
+    const w = new Win(def, args, opts);
+    requestAnimationFrame(clearSelection); setTimeout(clearSelection, 250);
+    return w;
   }
   function openInternal(id, opts = {}) { return create(internal.get(id), opts.args, opts); }
   function showError(message, detail) {
